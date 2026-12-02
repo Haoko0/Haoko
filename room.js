@@ -12,6 +12,7 @@
   const backdrop = [229, 246, 239];
   // Each placed object owns its touch target, including repeated flowers and stones.
   const experiences = {
+    grip:["DIY 砂纸","最好的礼物"],art2:["方格纸涂鸦","观看作品"],art3:["LOVE 涂鸦","观看作品"],speaker:["音响","打开播放器"],
     water:["海水","水面漾开一圈涟漪。"], island:["草地和沙岸","小岛轻轻浮了一下。"],
     stone:["踏脚石","踏脚石跳了一下。"],bush:["灌木","叶子晃了晃。"],
     tree:["果树","树枝和果子一起摇了摇。"], fruit:["果子","果子变成了蜜桃色。","果子恢复了杏色。"],
@@ -249,6 +250,18 @@
 
     // The unobstructed central wall is reserved for the skateboard and griptape.
     // A small shelf below it is sized for a ceramic figure.
+    for(const [i,[kind,x,y,w,h]] of [["grip",-.77,2.12,1.86,.51],["art2",.89,2.39,.75,.49],["art3",2.28,2.36,.76,.57]].entries()){
+      item(kind);
+      box([x,y,-2.681],[w+.025,h+.025,.055],"a98c79");
+      const pixels=globalThis.wallTextures?.[i];
+      box([x,y,-2.645],[w,h,.015],"eed4c2",{step:w/62,texture:(p,axis,sign,base)=>{
+        if(!pixels||axis!==2||sign<0)return base;
+        const ix=clamp(Math.round((p[0]/w+.5)*63),0,63),iy=clamp(Math.round((.5-p[1]/h)*31),0,31);
+        return Array.from(pixels.subarray((iy*64+ix)*3,(iy*64+ix)*3+3));
+      }});
+    }
+    item("speaker");box([2.92,.34,-.86],[.43,.66,.39],"946d54",{radius:.055});
+    for(const [y,d] of [[.24,.28],[.49,.15]])puff([2.92,y,-.65],[d,d,.055],"393d40");
     const shelf=item("shelf");
     timber([-.84,.99,-2.54],[1.32,.12,.34],"dfaf93",{shade:true,radius:.057});
     for(const x of [-1.33,-.35]) timber([x,.91,-2.61],[.045,.12,.15],oak);
@@ -515,6 +528,10 @@
     const object=room.items[id];
     if(!object) return;
     const {kind,label}=object,entry=experiences[kind];
+    if(["grip","art2","art3","monitor","speaker"].includes(kind)){
+      if(kind==="monitor"){states[room.items.findIndex(o=>o.kind==="tower")]=0;setAppearance(room,states);schedule();}
+      globalThis.openRoomExtra(kind);return;
+    }
     if(kind==="doll" || kind==="shelf") {
       bounce=null;view.squish=0;inspect();return;
     }

@@ -77,7 +77,10 @@
   </style>
   <script defer src="./figurine.js?v=1"></script>
   <script defer src="./inspection.js?v=1"></script>
-  <script defer src="./room.js?v=ceramic1"></script>
+  <link rel="stylesheet" href="./extras.css">
+  <script defer src="./wall-textures.js"></script>
+  <script defer src="./extras.js"></script>
+  <script defer src="./room.js?v=desktop1"></script>
 </head>
 <body>
   <header>
@@ -117,6 +120,7 @@
       </figure>
     </section>
   </main>
+  <dialog id="extra" aria-labelledby="extra-title"><header><strong id="extra-title"></strong><button type="button" id="extra-close">回到房间</button></header><div id="extra-body"></div></dialog>
   <dialog id="ceramic-inspector" aria-labelledby="inspect-title" aria-describedby="inspect-help">
     <div class="inspection-head"><h2 id="inspect-title">手绘陶瓷娃娃</h2><button type="button" data-inspect="return">放回搁板</button></div>
     <p style="margin: .35rem 0 .6rem">Extraordinary porcelain doll</p>
