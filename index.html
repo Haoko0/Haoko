@@ -3,44 +3,80 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f8f5">
   <title>雷霆肛爆幻音旋转巨型棍木大扎啤</title>
   <style>
-    :root { color-scheme: dark; background: #191520; color: #fff9ef; font-family: system-ui, "Microsoft YaHei", sans-serif; }
+    :root {
+      color-scheme: light;
+      background: #f8f8f5;
+      color: #262824;
+      font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
     * { box-sizing: border-box; }
-    body { margin: 0; }
+
+    body {
+      width: min(100% - clamp(2.5rem, 10vw, 10rem), 72rem);
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      padding: clamp(1.5rem, 4vw, 3rem) 0 1rem;
+      border-bottom: 1px solid #cdd0c7;
+    }
+
+    .name {
+      font: italic 500 1.875rem/1 Georgia, "Times New Roman", serif;
+      letter-spacing: -.045em;
+    }
+
+    .label {
+      color: #585e55;
+      font-size: .875rem;
+      letter-spacing: .08em;
+    }
+
     main {
-      position: relative; isolation: isolate; overflow: hidden;
-      min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column;
-      justify-content: space-between; gap: 3rem; padding: clamp(1.5rem, 6vw, 6rem);
-      background: radial-gradient(ellipse at 80% 20%, #482e4f, transparent 60%), #191520;
+      padding: clamp(5rem, 19vh, 11rem) 0 4rem;
+      margin-inline: auto;
+      width: fit-content;
+      max-width: 100%;
     }
-    .record {
-      position: absolute; z-index: -1; width: min(85vw, 60rem); aspect-ratio: 1;
-      right: -17vw; top: -13vw; border-radius: 50%; border: 2px solid #ba85c0;
-      background: radial-gradient(circle, #241a2e 0 2%, #ffae64 2.2% 12%, transparent 12.3%),
-        repeating-radial-gradient(circle, transparent 0 6px, #dfabe433 7px, transparent 9px),
-        conic-gradient(from 35deg, #392b46, #9b749a, #2c213a, #785c7a, #392b46);
-    }
-    header { font-weight: 650; letter-spacing: .04em; }
+
     h1 {
-      font-size: clamp(2.1rem, min(9vw, 12vh), 7.8rem); line-height: 1.12;
-      letter-spacing: -.04em; margin: 0; font-weight: 900;
-      text-shadow: 0 2px 14px #19152055;
+      margin: 0;
+      font-family: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;
+      font-weight: 500;
+      font-size: clamp(1.75rem, 7.6vw, 4.875rem);
+      letter-spacing: .015em;
+      line-height: 1.4;
     }
+
     h1 span { display: block; }
-    h1 span:last-child { color: #ffb373; }
-    footer { border-top: 1px solid #a68b9c; padding-top: 1rem; font-size: 1.05rem; }
-    @media (max-width: 42rem) {
-      .record { width: 90vw; right: -39vw; top: -14vw; }
+
+    p {
+      margin: clamp(1.75rem, 4vw, 2.75rem) 0 0;
+      color: #585e55;
+      line-height: 1.8;
+    }
+
+    @media (max-width: 40rem) {
+      main { margin-inline: 0; }
     }
   </style>
 </head>
 <body>
+  <header aria-label="站点信息">
+    <span class="name" lang="en">Haoko</span>
+    <span class="label">个人主页</span>
+  </header>
   <main>
-    <div class="record" aria-hidden="true"></div>
-    <header>Haoko 的个人主页</header>
-    <h1><span>雷霆肛爆</span><span>幻音旋转</span><span>巨型棍木大扎啤</span></h1>
-    <footer>嗨，朋友！很高兴你找到这里。</footer>
+    <h1><span>雷霆肛爆幻音旋转</span><span>巨型棍木大扎啤</span></h1>
+    <p>嗨，朋友！很高兴你找到这里。</p>
   </main>
 </body>
 </html>
