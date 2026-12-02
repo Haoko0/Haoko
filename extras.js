@@ -33,6 +33,17 @@
     }frame=requestAnimationFrame(tick);
   }
   globalThis.openRoomExtra=kind=>{
+    if(kind==="album"){
+      const pages=[["NiKo","niko.webp"],["方格纸涂鸦","sticker1.webp"],["LOVE 涂鸦","sticker2.webp"]];
+      const caption=["真拿你没办法，坐好了，那是2026科隆Major朗盛竞技场的决赛赛场，一场熬走十余年遗憾、击碎全网嘲讽的封神全胜碾压。整座电竞殿堂人声鼎沸，只剩下键鼠敲击的脆响、道具爆破的轰鸣与千万观众悬在嗓子眼的心跳。外界所有人心里都压着一个刻板定论：只要站上Major决赛舞台，NiKo一定会软脚，多年数次临门一脚轰然坠落，波士顿、斯德哥尔摩一场场痛失冠军的画面，早被观众刻成了甩不掉的魔咒标签。Falcons坐拥银河战舰豪华阵容，却长久困在NiKo的决赛心魔里，无数次常规赛大杀四方，决赛关键时刻骤然隐身，空有步枪天花板的名头，Major冠军奖杯永远隔着一层捅不破的窗户纸。谁也不会想到，这场BO5巅峰对决，昔日屡屡折戟决赛的悲情巨星，会彻底撕碎“软脚虾”的枷锁。","三图打完，比分定格在干脆利落的3:0横扫，Falcons全程没有给FURIA半点喘息翻盘的余地。曾经缠绕NiKo十余年的Major无冠诅咒、决赛软脚的嘲讽标签，在朗盛竞技场漫天灯光里彻底粉碎。过往无数次距离奖杯一步之遥的遗憾、直播间铺天盖地的质疑、一次次决赛拉胯的名场面，全都化作此刻捧起Major冠军奖杯的滚烫荣光。这一场3:0完胜。"];
+      function show(i){
+        const [name,file]=pages[i];
+        page(name,'<nav aria-label="相框翻页"><button id="prev">上一张</button> '+(i+1)+' / 3 <button id="next">下一张</button></nav><img src="./'+file+'" alt="'+name+'">'+(i===0?caption.map(p=>"<p>"+p+"</p>").join(""):""));
+        body.querySelector("#prev").onclick=()=>show((i+2)%3);
+        body.querySelector("#next").onclick=()=>show((i+1)%3);modal.scrollTop=0;
+      }
+      return show(0);
+    }
     if(kind==="monitor")return desktop();
     if(kind==="speaker")return page("房间音响",'<p>Nujabes feat. Shing02 · Luv(sic.) pt3</p><iframe title="Luv(sic.) pt3 官方播放器" src="https://www.youtube-nocookie.com/embed/Fwv2gnCFDOc" allow="encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe><a href="https://www.youtube.com/watch?v=Fwv2gnCFDOc" target="_blank" rel="noopener">在 YouTube 收听</a>');
     const [i,name]=({grip:[0,"DIY 砂纸"],art2:[1,"方格纸涂鸦"],art3:[2,"LOVE 涂鸦"]})[kind];
