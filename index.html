@@ -3,80 +3,91 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f8f5">
+  <meta name="theme-color" content="#fffbf5">
   <title>雷霆肛爆幻音旋转巨型棍木大扎啤</title>
   <style>
     :root {
       color-scheme: light;
-      background: #f8f8f5;
-      color: #262824;
+      background: #fffbf5;
+      color: #49453e;
       font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
     }
-
     * { box-sizing: border-box; }
-
-    body {
-      width: min(100% - clamp(2.5rem, 10vw, 10rem), 72rem);
-      margin: 0 auto;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 1rem;
-      padding: clamp(1.5rem, 4vw, 3rem) 0 1rem;
-      border-bottom: 1px solid #cdd0c7;
-    }
-
-    .name {
-      font: italic 500 1.875rem/1 Georgia, "Times New Roman", serif;
-      letter-spacing: -.045em;
-    }
-
-    .label {
-      color: #585e55;
-      font-size: .875rem;
-      letter-spacing: .08em;
-    }
-
-    main {
-      padding: clamp(5rem, 19vh, 11rem) 0 4rem;
-      margin-inline: auto;
-      width: fit-content;
-      max-width: 100%;
-    }
-
-    h1 {
-      margin: 0;
-      font-family: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;
-      font-weight: 500;
-      font-size: clamp(1.75rem, 7.6vw, 4.875rem);
-      letter-spacing: .015em;
-      line-height: 1.4;
-    }
-
-    h1 span { display: block; }
-
-    p {
-      margin: clamp(1.75rem, 4vw, 2.75rem) 0 0;
-      color: #585e55;
-      line-height: 1.8;
-    }
-
-    @media (max-width: 40rem) {
-      main { margin-inline: 0; }
+    body { width: min(69rem, calc(100% - clamp(2rem, 9vw, 9rem))); margin: 0 auto; }
+    header { display: flex; align-items: baseline; justify-content: space-between; gap: 1.25rem;
+      padding: clamp(1.35rem, 3vw, 2.6rem) 0 1rem; border-bottom: 1px solid #d4d5ca; }
+    .identity { display: flex; align-items: baseline; gap: .8rem; white-space: nowrap; }
+    .name { font: italic 500 1.875rem/1 Georgia, "Times New Roman", serif; letter-spacing: -.055em; }
+    .label, h1 { color: #62665d; font-weight: 400; font-size: .875rem; }
+    h1 { margin: 0; text-align: right; text-wrap: balance; }
+    main { padding: clamp(2.25rem, 5vw, 4rem) 0 2.5rem; }
+    .introduction { margin-bottom: clamp(1.35rem, 2.8vw, 2.25rem); }
+    h2 { font: 650 clamp(2.05rem, 4.5vw, 3.2rem)/1.25 ui-rounded, "PingFang SC", "Microsoft YaHei", sans-serif;
+      margin: 0 0 .7rem; letter-spacing: .015em; }
+    p { margin: 0; color: #5c6158; line-height: 1.75; }
+    figure { margin: 0; }
+    .viewport { position: relative; width: 100%; height: clamp(17rem, 45vw, 35rem);
+      background: #e5f6ef; border-radius: 1.35rem; }
+    .viewport img, canvas { position: absolute; width: 100%; height: 100%; display: block;
+      inset: 0; border-radius: inherit; }
+    .viewport img { object-fit: contain; }
+    canvas { opacity: 0; outline-offset: 3px; touch-action: none; }
+    .ready canvas { opacity: 1; cursor: grab; }
+    .ready canvas:active { cursor: grabbing; }
+    .ready img { visibility: hidden; }
+    figcaption { display: flex; align-items: center; justify-content: space-between; gap: .65rem 1rem;
+      padding: .85rem 0; flex-wrap: wrap; }
+    .hint { font-size: .875rem; color: #62665d; }
+    .controls { display: flex; align-items: center; gap: .24rem; }
+    [hidden] { display: none !important; }
+    button { min-height: 44px; min-width: 44px; cursor: pointer; color: inherit; border: 0;
+      padding: 0 .72rem; font: inherit; font-size: .875rem; border-radius: .35rem; background: transparent; }
+    button:hover { background: #f0eadf; }
+    button:active { background: #e3eee5; }
+    :focus-visible { outline: 2px solid #4c6257; }
+    .zoom { font-size: 1.2rem; }
+    .divider { height: .9rem; width: 1px; background: #d3d4cb; margin: 0 .15rem; }
+    @media (max-width: 36rem) {
+      .identity { gap: .45rem; }
+      .label { display: none; }
+      h1 { font-size: .81rem; }
+      .viewport { height: clamp(14.5rem, 77vw, 24rem); }
+      figcaption { padding-top: .65rem; }
+      .controls { margin-left: auto; }
+      button { padding-inline: .55rem; }
     }
   </style>
+  <script defer src="./room.js"></script>
 </head>
 <body>
-  <header aria-label="站点信息">
-    <span class="name" lang="en">Haoko</span>
-    <span class="label">个人主页</span>
+  <header>
+    <div class="identity"><span class="name" lang="en">Haoko</span><span class="label">个人主页</span></div>
+    <h1>雷霆肛爆幻音旋转巨型棍木大扎啤</h1>
   </header>
   <main>
-    <h1><span>雷霆肛爆幻音旋转</span><span>巨型棍木大扎啤</span></h1>
-    <p>嗨，朋友！很高兴你找到这里。</p>
+    <section aria-labelledby="room-title">
+      <div class="introduction">
+        <h2 id="room-title">我的房间小岛</h2>
+        <p>嗨，朋友！很高兴你找到这里。</p>
+      </div>
+      <figure>
+        <div class="viewport">
+          <img src="./room.jpg" width="1080" height="568" alt="浅绿色水面上，一座长着小花的青草岛托着玩具卧室。左边是蓝白条纹床和蜜桃色衣柜，右边是薄荷绿电脑和蘑菇灯。">
+          <canvas id="scene" tabindex="0" role="img" aria-label="可旋转的三维房间小岛。左边是蓝白条纹床和衣柜，右边是电脑桌。可用方向键旋转、加减键缩放、Home 键复位。"></canvas>
+        </div>
+        <figcaption id="room-controls" hidden>
+          <span class="hint">拖动小岛转一转，轻点家具弹一弹。</span>
+          <div class="controls" role="group" aria-label="调整房间视角">
+            <button type="button" data-action="left">左转</button>
+            <button type="button" data-action="right">右转</button>
+            <span class="divider" aria-hidden="true"></span>
+            <button type="button" class="zoom" data-action="out" aria-label="缩小">−</button>
+            <button type="button" class="zoom" data-action="in" aria-label="放大">+</button>
+            <button type="button" data-action="reset">复位</button>
+          </div>
+        </figcaption>
+      </figure>
+    </section>
   </main>
 </body>
 </html>
