@@ -28,10 +28,10 @@
     figure { margin: 0; }
     .viewport { position: relative; width: 100%; height: clamp(17rem, 45vw, 35rem);
       background: #e5f6ef; border-radius: 1.35rem; }
-    .viewport img, canvas { position: absolute; width: 100%; height: 100%; display: block;
+    .viewport img, .viewport canvas { position: absolute; width: 100%; height: 100%; display: block;
       inset: 0; border-radius: inherit; }
     .viewport img { object-fit: contain; }
-    canvas { opacity: 0; outline-offset: 3px; touch-action: none; }
+    .viewport canvas { opacity: 0; outline-offset: 3px; touch-action: none; }
     .ready canvas { opacity: 1; cursor: grab; }
     .ready canvas:active { cursor: grabbing; }
     .ready img { visibility: hidden; }
@@ -53,6 +53,18 @@
     :focus-visible { outline: 2px solid #4c6257; }
     .zoom { font-size: 1.2rem; }
     .divider { height: .9rem; width: 1px; background: #d3d4cb; margin: 0 .15rem; }
+    #pick-up-doll { background: #f0e3ea; color: #58384c; border-radius: 1.4rem; padding: 0 1rem; }
+    #ceramic-inspector { width: min(40rem,94vw); max-height: 94dvh; padding: clamp(1rem,3vw,1.7rem);
+      border: 1px solid #e3d7ce; border-radius: 1.4rem; background: #faf3ec; color: inherit; }
+    #ceramic-inspector::backdrop { background: rgb(45 37 39 / .48); }
+    .inspection-head,.inspection-tools { display: flex; align-items: center; justify-content: space-between; gap: .35rem; }
+    .inspection-head h2 { font-size: clamp(1.4rem,4vw,1.9rem); margin: 0; }
+    .inspection-head button { border-radius: 2rem; background: #f1e2df; }
+    #ceramic-view { display: block; width: 100%; height: clamp(10rem,54vh,28rem); height: clamp(10rem,54dvh,28rem);
+      touch-action: none; cursor: grab; border-radius: .8rem; }
+    #ceramic-view:active { cursor: grabbing; }
+    .inspection-tools { justify-content: center; flex-wrap: wrap; }
+    #inspect-help { text-align: center; font-size: .9rem; }
     @media (max-width: 36rem) {
       .identity { gap: .45rem; }
       .label { display: none; }
@@ -63,7 +75,9 @@
       button { padding-inline: .55rem; }
     }
   </style>
-  <script defer src="./room.js?v=explore2"></script>
+  <script defer src="./figurine.js?v=1"></script>
+  <script defer src="./inspection.js?v=1"></script>
+  <script defer src="./room.js?v=ceramic1"></script>
 </head>
 <body>
   <header>
@@ -83,6 +97,7 @@
         </div>
         <figcaption id="room-controls" hidden>
           <span class="hint" id="reaction" role="status" aria-live="polite">拖动小岛换个角度，轻点任意物件看看。</span>
+          <button type="button" id="pick-up-doll" aria-haspopup="dialog">拿起陶瓷娃娃</button>
           <div class="controls" role="group" aria-label="调整房间视角">
             <button type="button" data-action="left">左转</button>
             <button type="button" data-action="right">右转</button>
@@ -102,5 +117,14 @@
       </figure>
     </section>
   </main>
+  <dialog id="ceramic-inspector" aria-labelledby="inspect-title" aria-describedby="inspect-help">
+    <div class="inspection-head"><h2 id="inspect-title">手绘陶瓷娃娃</h2><button type="button" data-inspect="return">放回搁板</button></div>
+    <canvas id="ceramic-view" tabindex="0" role="img" aria-label="可旋转的陶瓷娃娃模型，方向键可左右旋转或上下翻看。"></canvas>
+    <p id="inspect-help">左右拖动转一圈，上下拖动看顶面和底面。</p>
+    <div class="inspection-tools" role="group" aria-label="娃娃视角">
+      <button type="button" data-inspect="left">左转</button><button type="button" data-inspect="right">右转</button>
+      <button type="button" data-inspect="base">看底部</button><button type="button" data-inspect="front">回到正面</button>
+    </div>
+  </dialog>
 </body>
 </html>

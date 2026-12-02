@@ -8,6 +8,7 @@
   };
   const rgb = (hex) => [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16));
   const initial = { yaw: .56, pitch: .49, zoom: 1 };
+  const ceramic=typeof module!=="undefined" && module.exports ? require("./figurine.js") : globalThis.HaokoCeramic;
   const backdrop = [229, 246, 239];
   // Each placed object owns its touch target, including repeated flowers and stones.
   const experiences = {
@@ -20,7 +21,7 @@
     wardrobe:["衣柜","打开柜门，里面是叠好的衣服。","两扇小门合上了。"],
     bed:["床架和床垫","床垫轻轻颠了一下。"],quilt:["蓝白条纹被","被面鼓起一个小波浪。"],
     pillow:["枕头","枕头被按扁，又鼓起来了。"],bear:["小熊抱枕","小熊歪头和你打招呼。"],
-    shelf:["展示搁板","这里留给那件一起画的陶瓷娃娃。"],desk:["书桌","桌面轻轻晃了晃。"],
+    shelf:["展示搁板","搁板上放着一起画的陶瓷娃娃。"],doll:["陶瓷娃娃","拿起来看看。"],desk:["书桌","桌面轻轻晃了晃。"],
     mat:["桌垫","桌垫换成了蜜桃色。","桌垫换回了薄荷色。"],
     monitor:["显示器","屏幕切到了像素星空。","屏幕切回了落日山景。"],
     keyboard:["键盘","键帽一起亮了一下。"],key:["键帽","按下了这个键。"],
@@ -248,9 +249,16 @@
 
     // The unobstructed central wall is reserved for the skateboard and griptape.
     // A small shelf below it is sized for a ceramic figure.
-    item("shelf");
+    const shelf=item("shelf");
     timber([-.84,.99,-2.54],[1.32,.12,.34],"dfaf93",{shade:true,radius:.057});
     for(const x of [-1.33,-.35]) timber([x,.91,-2.61],[.045,.12,.15],oak);
+    item("doll",undefined,shelf);
+    const miniature=ceramic.create(false),clayVertices=[];
+    for(let i=0;i<miniature.pos.length;i+=3) {
+      clayVertices.push({pos:[-.84+miniature.pos[i]*.177,1.051+miniature.pos[i+1]*.177,-2.53+miniature.pos[i+2]*.177],
+        n:miniature.normal.subarray(i,i+3),base:Array.from(miniature.base.subarray(i,i+3))});
+    }
+    surfaces.push({id:surfaces.length,vertices:clayVertices,indices:miniature.idx,group,part:""});
 
     // Desk and gaming PC.
     const desk=item("desk");
@@ -451,6 +459,7 @@
     const sky=scene.sky;
     new Uint32Array(pixels.buffer).fill((255<<24)|(sky[2]<<16)|(sky[1]<<8)|sky[0]);
     for(let t=0;t<ids.length;t+=3) {
+      if(view.held!==undefined && scene.groups[ids[t]]===view.held) continue;
       const a=ids[t]*3,b=ids[t+1]*3,c=ids[t+2]*3;
       const ax=xy[a],ay=xy[a+1], bx=xy[b],by=xy[b+1],cx=xy[c],cy=xy[c+1];
       const det=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
@@ -480,6 +489,12 @@
   const ctx=canvas.getContext("2d",{alpha:false});
   if(!ctx) return;
   const room=buildRoom(), view={...initial};
+  const inspect=globalThis.createCeramicInspector(render,ceramic,held=>{
+    if(held) view.held=room.items.findIndex(object=>object.kind==="doll");
+    else delete view.held;
+    feedback.textContent=held?"拿起了陶瓷娃娃。":"陶瓷娃娃放回了展示搁板。";
+    schedule();
+  });
   const states=new Uint8Array(room.items.length);
   const picker=document.getElementById("object-picker"),feedback=document.getElementById("reaction");
   const sections={};
@@ -500,6 +515,9 @@
     const object=room.items[id];
     if(!object) return;
     const {kind,label}=object,entry=experiences[kind];
+    if(kind==="doll" || kind==="shelf") {
+      bounce=null;view.squish=0;inspect();return;
+    }
     let message=entry[1];
     const tower=room.items.findIndex(item=>item.kind==="tower");
     if(entry.length===3) {
