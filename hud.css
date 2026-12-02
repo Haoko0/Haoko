@@ -1,0 +1,26 @@
+:root{--glass:rgba(18,20,26,.48);--rim:rgba(255,255,255,.15);--ease:cubic-bezier(.22,1,.36,1)}
+html,body{width:100vw;height:100dvh;overflow:hidden;margin:0;touch-action:none;overscroll-behavior:none;scrollbar-width:none}
+*,*::before,*::after{box-sizing:border-box;scrollbar-width:none}::-webkit-scrollbar{display:none}
+body main,body figure{margin:0;padding:0}.viewport{position:fixed;inset:0;width:100vw;height:100dvh;border-radius:0}
+body>header{position:fixed;inset:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) auto max(18px,env(safe-area-inset-left));z-index:3;padding:0;border:0;align-items:center;pointer-events:none}
+body>header h1{color:#29382f;text-shadow:0 1px 5px #ffffffe6;font:500 clamp(1.1rem,3vw,1.6rem)/1.2 Georgia,"Songti SC",serif;letter-spacing:.025em}
+.introduction>h2{display:none}.hud-tools{display:flex;gap:8px;pointer-events:auto}
+.hud-tools button,.zones,#room-controls,#room-audio,#hud-toast{background:var(--glass);color:white;border:1px solid var(--rim);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 4px 20px #17221e18}
+.hud-tools button{display:grid;place-items:center;border-radius:50%;width:36px;height:36px;min-width:36px;min-height:36px;padding:8px}
+.hud-tools svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hud-tools button[aria-pressed=true],#decorate[aria-expanded=true]{background:#eff4ec;color:#253d34}
+.zones{position:fixed;z-index:2;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;grid-template-columns:repeat(4,1fr);width:min(86vw,340px);border-radius:999px;padding:4px;gap:0;margin:0;isolation:isolate}
+.zones::before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/4);background:#fffdf7;border-radius:999px;transform:translateX(calc(var(--zone,0)*100%));transition:transform .36s var(--ease);z-index:-1}
+.zones button,.zones button[aria-pressed=true]{background:transparent;color:#fff;font-weight:600;min-height:40px;padding:0}.zones button[aria-pressed=true]{color:#293a32}
+#room-controls,#room-audio{position:fixed;z-index:4;top:calc(max(14px,env(safe-area-inset-top)) + 46px);right:max(12px,env(safe-area-inset-right));width:min(345px,calc(100vw - 24px));border-radius:20px;padding:16px;max-height:72dvh;overflow:auto;touch-action:pan-y}
+#room-controls{display:none}body.panel-open #room-controls:not([hidden]){display:flex;align-items:center}
+#room-controls strong,.environment{width:100%}.environment{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#room-controls button,#room-audio button{color:white;background:#ffffff1c;border-radius:12px}
+#room-controls #pick-up-doll,#room-controls #play-object{background:#f4f0e9;color:#344137}.hint,#room-audio p{color:#fff}
+#hud-toast{position:fixed;z-index:2;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 58px);left:50%;transform:translateX(-50%);border-radius:14px;padding:7px 14px;font-size:.875rem;width:max-content;max-width:90vw;pointer-events:none}
+.pure>header h1,.pure .hud-tools button:not(#clean),.pure .zones,.pure #room-controls,.pure #room-audio,.pure #hud-toast{visibility:hidden}.pure #clean{opacity:.35}
+#extra,#ceramic-inspector{max-height:82dvh;max-width:94vw;overflow:auto;touch-action:pan-y;border-radius:20px;padding:clamp(14px,3vw,25px);background:rgba(255,252,246,.91);border:1px solid #ffffffa6;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 16px 80px #11192333}
+#extra>header{position:sticky;top:-1px;background:#fcf9f2ef;z-index:1;border:0}#extra-body img{max-height:50dvh}#ceramic-view{height:min(44dvh,28rem)}#run,#aquarium{max-height:45dvh}
+button{transition:transform .18s var(--ease),opacity .18s var(--ease)}button:active{transform:scale(.95)}
+dialog[open],.panel-open #room-controls{animation:appear .22s var(--ease)}@keyframes appear{from{transform:translateY(7px) scale(.985);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation-duration:.01ms!important;transition-duration:.01ms!important}}

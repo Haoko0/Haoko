@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fffbf5">
   <title>雷霆肛爆幻音旋转巨型棍木大扎啤</title>
   <style>
@@ -79,9 +79,10 @@
   <script defer src="./inspection.js?v=1"></script>
   <link rel="stylesheet" href="./extras.css?v=book">
   <script defer src="./wall-textures.js?v=album"></script>
-  <script defer src="./extras.js?v=book"></script>
+  <script defer src="./clinic.js"></script>
+  <script defer src="./extras.js?v=skate"></script>
   <script defer src="./graphics.js?v=hd"></script>
-  <script defer src="./room.js?v=book"></script>
+  <script defer src="./room.js?v=skate"></script>
   <style>
     body{width:min(76rem,calc(100% - 2rem))}
     body>header{padding:.9rem 0}.introduction{margin:0}.introduction h2{font-size:clamp(1.5rem,3vw,2.3rem);margin:0}
@@ -93,17 +94,23 @@
       .zones{display:grid;grid-template-columns:repeat(4,1fr)}.zones button{padding:0 .3rem}
       figcaption{gap:.3rem}.hint{width:100%}.controls{gap:0}.controls button{min-width:44px;padding:0 .42rem}}
   </style>
+  <link rel="stylesheet" href="./hud.css">
+  <script defer src="./hud.js"></script>
 </head>
 <body>
   <header>
-    <div class="identity"><span class="name" lang="en">Haoko</span><span class="label">个人主页</span></div>
-    <h1>雷霆肛爆幻音旋转巨型棍木大扎啤</h1>
+    <h1>Haoko 的房间</h1>
+    <div class="hud-tools">
+      <button id="decorate" aria-label="装扮与环境" aria-controls="room-controls" aria-expanded="false" title="装扮与环境"><svg viewBox="0 0 24 24"><path d="M4 7h6m4 0h6M4 17h10m4 0h2"/><circle cx="12" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg></button>
+      <button id="music" aria-label="播放或暂停音乐" aria-pressed="false" title="音乐"><svg viewBox="0 0 24 24"><path d="M9 17V6l10-2v11M9 9l10-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="16" cy="16" rx="3" ry="2"/></svg></button>
+      <button id="clean" aria-label="切换纯净模式" aria-pressed="false" title="纯净模式"><svg viewBox="0 0 24 24"><path d="M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+    </div>
   </header>
   <main>
     <section aria-labelledby="room-title">
       <div class="introduction">
         <h2 id="room-title">我的房间小岛</h2>
-        <nav class="zones" aria-label="房间视角"><button data-zone="all">全景</button><button data-zone="desk">电脑桌</button><button data-zone="gallery">展品墙</button><button data-zone="bed">床边</button></nav>
+        <nav class="zones" aria-label="房间视角"><button data-zone="all">全景</button><button data-zone="desk">书桌</button><button data-zone="gallery">展墙</button><button data-zone="bed">床边</button></nav>
       </div>
       <figure>
         <div class="viewport">
@@ -111,6 +118,8 @@
           <canvas id="scene" tabindex="0" role="img" aria-label="可旋转的三维房间小岛。左边是蓝白条纹床和衣柜，右边是电脑桌。可用方向键旋转、加减键缩放、Home 键复位。"></canvas>
         </div>
         <figcaption id="room-controls" hidden>
+          <strong>装扮与环境</strong>
+          <div class="environment"><button data-env="rug">地毯颜色</button><button data-env="floor">地板颜色</button><button data-env="lamp">蘑菇灯</button><button data-env="window">窗外光线</button></div>
           <span class="hint" id="reaction" role="status" aria-live="polite">拖动小岛换个角度，轻点任意物件看看。</span>
           <button type="button" id="pick-up-doll" aria-haspopup="dialog">拿起陶瓷娃娃</button>
           <div class="controls" role="group" aria-label="调整房间视角">

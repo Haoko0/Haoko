@@ -12,6 +12,7 @@
   const backdrop = [229, 246, 239];
   // Each placed object owns its touch target, including repeated flowers and stones.
   const experiences = {
+    skateboard:["滑板","去街上滑一圈。"],
     bookcase:["转角书架","我的科幻启蒙：《海底两万里》。"],
     grip:["DIY 砂纸","最好的礼物"],album:["墙上相框","翻看照片和贴纸"],speaker:["音响","打开播放器"],
     water:["海水","水面漾开一圈涟漪。"], island:["草地和沙岸","小岛轻轻浮了一下。"],
@@ -334,6 +335,20 @@
     for(const [inset,y,color] of [[0,.033,"d3bca4"],[.035,.048,"fcf1dd"],[.10,.057,"8d9c92"],[.13,.066,"f6ead4"]])
       box([.68,y,.86],[3.10-2*inset,.016,1.86-2*inset],color,{radius:.007,step:.19});
 
+    item("skateboard");
+    for(const x of [.60,1.34]){
+      box([x,.137,2.22],[.065,.066,.34],"99aaa9",{radius:.028});
+      for(const z of [2.055,2.385])puff([x,.094,z],[.164,.164,.087],"edc68b");
+    }
+    box([.97,.206,2.22],[.99,.079,.38],"c89260",{radius:.037});
+    box([.97,.249,2.22],[.99,.021,.364],"354344",{radius:.009});
+    for(const sign of [-1,1])for(let i=0;i<5;i++){
+      const x=.97+sign*(.49+i*.038),y=.215+i*i*.0028,w=.378*Math.sqrt(1-(i/5)**2);
+      box([x,y,2.22],[.065,.078,w],"c89260",{radius:.028});
+      box([x,y+.044,2.22],[.062,.016,w*.96],"354344",{radius:.007});
+    }
+    for(const x of [.55,.64,1.30,1.39])for(const z of [2.15,2.29])puff([x,.264,z],[.022,.009,.022],"c1c8bf");
+    for(const x of [.90,.96,1.02])box([x,.263,2.22],[.024,.008,.31],"83c4ad");
     item("bookcase");
     for(const x of [-1.61,-.65])timber([x,1.20,-2.45],[.075,2.40,.45],"ba966f");
     for(const y of [.12,.68,1.24,1.80,2.36])timber([-1.13,y,-2.45],[1.03,.07,.45],"d7b791");
@@ -555,8 +570,12 @@
     gallery:{yaw:1.32,pitch:.15,focus:[-3.28,1.83,.75,3.65,2.65]},
     bed:{yaw:.75,pitch:.49,focus:[-2.1,.85,.55,3.65,3.25]},
     all:{yaw:.49,pitch:.35,focus:[0,1,-.42,8.3,5.85]}};
+  let cameraTarget=null,cameraTime=0;
   function selectZone(key){
-    Object.assign(view,zones[key],{zoom:1,squish:0});
+    if(!view.focus||window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      Object.assign(view,zones[key],{focus:[...zones[key].focus],zoom:1,squish:0});cameraTarget=null;
+    }else{cameraTarget=zones[key];cameraTime=performance.now();}
+    document.querySelector(".zones").style.setProperty("--zone",["all","desk","gallery","bed"].indexOf(key));
     document.querySelectorAll("[data-zone]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.zone===key)));
   }
   document.querySelectorAll("[data-zone]").forEach(b=>b.onclick=()=>{bounce=null;selectZone(b.dataset.zone);schedule();});
@@ -588,7 +607,7 @@
     const object=room.items[id];
     if(!object) return;
     const {kind,label}=object,entry=experiences[kind];
-    if(["bookcase","grip","album","monitor","speaker"].includes(kind)){
+    if(["skateboard","bookcase","grip","album","monitor","speaker"].includes(kind)){
       if(kind==="monitor"){states[room.items.findIndex(o=>o.kind==="tower")]=0;setAppearance(room,states);schedule();}
       globalThis.openRoomExtra(kind);return;
     }
@@ -639,6 +658,15 @@
   document.getElementById("play-object").addEventListener("click",()=>interact(Number(picker.value)));
   function draw(now) {
     pending=false;
+    if(cameraTarget){
+      const a=1-Math.exp(-Math.max(1,now-cameraTime)/85);cameraTime=now;
+      let error=0;
+      const step=(v,to)=>{error=Math.max(error,Math.abs(to-v));return v+(to-v)*a;};
+      view.yaw=step(view.yaw,cameraTarget.yaw);view.pitch=step(view.pitch,cameraTarget.pitch);
+      view.zoom=step(view.zoom,1);view.focus=view.focus.map((v,i)=>step(v,cameraTarget.focus[i]));
+      if(error<.001){Object.assign(view,cameraTarget,{focus:[...cameraTarget.focus],zoom:1});cameraTarget=null;}
+      else schedule();
+    }
     const rect=viewport.getBoundingClientRect();
     if(!rect.width||!rect.height) return;
     let time=0;
@@ -649,7 +677,7 @@
     }
     const moving=drag||bounce;
     const accelerated=gpu&&!bounce&&view.held===undefined&&gpu.available();
-    const ratio=Math.min(window.devicePixelRatio||1.25,accelerated?2.5:moving?1:2,(accelerated?2000:moving?720:1430)/rect.width);
+    const ratio=Math.min(window.devicePixelRatio||1,accelerated?2:moving?1:2,(accelerated?2000:moving?720:1430)/rect.width);
     const w=Math.round(rect.width*ratio),h=Math.round(rect.height*ratio);
     if(gpu)gpu.layer.hidden=!accelerated;
     if(accelerated){
@@ -686,6 +714,7 @@
   }
   function schedule() { if(!pending) { pending=true; requestAnimationFrame(draw); } }
   function adjust(yaw,pitch,zoom) {
+    cameraTarget=null;
     view.yaw=clamp(view.yaw+yaw,.06,1.44);
     view.pitch=clamp(view.pitch+pitch,.25,.95);
     view.zoom=clamp(view.zoom+zoom,.7,2.4);
@@ -693,6 +722,7 @@
   }
   let pinch=null;
   canvas.addEventListener("pointerdown",e=>{
+    cameraTarget=null;
     if(e.button!==0)return;
     if(drag){
       if(pinch||drag.id===e.pointerId)return;
@@ -742,5 +772,6 @@
   });
   if(typeof ResizeObserver==="function") new ResizeObserver(schedule).observe(viewport);
   else window.addEventListener("resize",schedule);
+  document.querySelectorAll("[data-env]").forEach(b=>b.onclick=()=>interact(room.items.findIndex(o=>o.kind===b.dataset.env)));
   schedule();
 })();

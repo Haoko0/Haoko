@@ -8,8 +8,55 @@
   const back='<button id="desktop-back">返回桌面</button>';
   function desktop(){
     page("Haoko 的桌面",'<div class="desk-icons"><button id="folder"><b>📁</b>关于我</button><button id="fish"><b>🐟</b>大鱼吃小鱼</button></div>');
-    body.querySelector("#folder").onclick=()=>{page("关于我","<p>我是 Haoko，喜欢滑板和打游戏。欢迎来我的房间，墙上挂着我珍惜的礼物和涂鸦。</p>"+back);body.querySelector("button").onclick=desktop;};
+    body.querySelector("#folder").onclick=folder;
     body.querySelector("#fish").onclick=game;
+  }
+  function folder(){
+    page("关于我","<p>我是 Haoko，喜欢滑板和打游戏。欢迎来我的房间，墙上挂着我珍惜的礼物和涂鸦。</p><button id='clinic'>📄 无牌义体诊所 · 对话稿</button>"+back);
+    body.querySelector("#desktop-back").onclick=desktop;
+    body.querySelector("#clinic").onclick=()=>{
+      page("无牌义体诊所",globalThis.clinicScript+'<button id="folder-back">返回文件夹</button>');
+      body.querySelector("#folder-back").onclick=folder;modal.scrollTop=0;
+    };
+  }
+  let eggSeen=false;
+  async function revealEgg(show){
+    const key="haoko.skate.encounter.1";
+    function attempt(){
+      try{if(eggSeen||localStorage.getItem(key)||Math.random()>=.2)return;localStorage.setItem(key,"1");}
+      catch{return;}
+      eggSeen=true;show();
+    }
+    if(navigator.locks)await navigator.locks.request(key,attempt);else attempt();
+  }
+  function skate(){
+    page("滑板 · 海岸街道",'<div style="position:relative"><canvas id="run" width="720" height="340" tabindex="0" aria-label="滑板跑酷，按空格或点画面跳跃" style="width:100%;display:block;border-radius:12px;touch-action:manipulation"></canvas><output id="egg" hidden style="position:absolute;top:14%;left:50%;transform:translateX(-50%);padding:.6rem 1.3rem;background:#fff8ea;border-radius:2rem;font-size:1.4rem">可以啊</output></div><p>点画面或按空格起跳，越过街边路障。</p><button id="roll">开始滑行</button> <strong id="meters" role="status"></strong>');
+    const canvas=body.querySelector("#run"),g=canvas.getContext("2d"),roll=body.querySelector("#roll"),meters=body.querySelector("#meters"),egg=body.querySelector("#egg");
+    revealEgg(()=>{egg.hidden=false;setTimeout(()=>egg.hidden=true,2300);});
+    let state="ready",dist=0,alt=0,vy=0,last=0,obs=[],spawn=0;
+    function paint(){
+      g.fillStyle="#c6e4e0";g.fillRect(0,0,720,340);g.fillStyle="#ffe5ac";g.beginPath();g.arc(575,64,33,0,7);g.fill();
+      for(let i=0;i<16;i++){const x=i*70-(dist*.18%70),h=42+27*Math.cos(i*2);g.fillStyle="#acc9c6";g.fillRect(x,208-h,52,h);}
+      g.fillStyle="#98bab0";g.fillRect(0,207,720,30);g.fillStyle="#dfc7ac";g.fillRect(0,237,720,103);
+      g.fillStyle="#997c68";g.fillRect(0,257,720,3);
+      for(const o of obs){g.fillStyle="#d7835e";g.beginPath();g.moveTo(o.x,257);g.lineTo(o.x+o.w*.5,257-o.h);g.lineTo(o.x+o.w,257);g.fill();g.fillStyle="#fde5bd";g.fillRect(o.x+o.w*.32,257-o.h*.48,o.w*.36,5);}
+      g.save();g.translate(135,257-alt);g.rotate(-.08*Math.min(1,alt/20));g.lineCap="round";
+      function line(points,color,width){g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=color;g.lineWidth=width;g.stroke();}
+      function dot(x,y,r,c){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=c;g.fill();}
+      dot(-16,-4,4,"#403e42");dot(17,-4,4,"#403e42");line([[-27,-12],[-22,-9],[22,-9],[28,-13]],"#39726b",5);
+      line([[-16,-13],[-7,-29],[2,-38],[12,-28],[17,-13]],"#394953",6);line([[2,-39],[-2,-56]],"#cf805f",13);line([[-2,-53],[9,-47],[20,-51]],"#ab725a",4);dot(0,-68,9,"#c28b69");line([[-8,-72],[8,-74],[14,-73]],"#426a62",5);g.restore();
+      g.fillStyle="#324d4a";g.font="bold 20px system-ui";g.fillText(Math.floor(dist/16)+" m",18,31);
+    }
+    function tick(t){
+      const dt=Math.min(.035,(t-(last||t))/1000);last=t;const speed=Math.min(460,240+dist*.007);dist+=speed*dt;spawn-=dt;
+      if(spawn<=0){obs.push({x:735,w:22+Math.random()*12,h:28+Math.random()*17});spawn=1.25+Math.random()*.75;}
+      vy-=1250*dt;alt=Math.max(0,alt+vy*dt);if(!alt)vy=0;
+      for(const o of obs)o.x-=speed*dt;obs=obs.filter(o=>o.x>-45);
+      paint();if(obs.some(o=>o.x<149&&o.x+o.w>122&&alt<o.h-4)){state="over";roll.textContent="再滑一次";meters.textContent="本次滑行 "+Math.floor(dist/16)+" 米";return;}
+      frame=requestAnimationFrame(tick);
+    }
+    function act(){if(state!=="run"){state="run";dist=alt=vy=last=0;obs=[];spawn=.3;meters.textContent="";roll.textContent="起跳";frame=requestAnimationFrame(tick);}else if(!alt)vy=465;}
+    roll.onclick=act;canvas.onpointerdown=act;canvas.onkeydown=e=>{if([" ","ArrowUp","Enter"].includes(e.key)){e.preventDefault();if(!e.repeat)act();}};paint();
   }
   function game(){
     page("大鱼吃小鱼",'<canvas id="aquarium" tabindex="0" width="660" height="380" aria-label="方向键或拖动控制金鱼"></canvas><p>拖动、点击或用方向键游动。吃掉比自己小的鱼，避开大鱼。</p><strong id="score" role="status"></strong> <button id="again">重新开始</button>'+back);
@@ -33,6 +80,7 @@
     }frame=requestAnimationFrame(tick);
   }
   globalThis.openRoomExtra=kind=>{
+    if(kind==="skateboard")return skate();
     if(kind==="bookcase"){
       page("我的科幻启蒙",`<article class="verne">
         <figure class="verne-cover"><div aria-hidden="true"><span>JULES VERNE</span><b>海底<br>两万里</b><i>鹦鹉螺号</i></div>
@@ -64,10 +112,10 @@
         panel.innerHTML='<p><strong>房间音响</strong> · Nujabes &amp; Shing02 — Luv(sic.) pt3</p><audio controls preload="metadata" style="display:block;width:min(100%,420px);margin:.5rem 0" src="./luv-pt3.m4a" aria-label="房间音响播放器"></audio><button type="button">继续逛小岛</button><button type="button">关闭音响</button>';
         document.querySelector("figure").after(panel);
         const [visit,off]=panel.querySelectorAll("button");
-        visit.onclick=()=>{const scene=document.getElementById("scene");scene.scrollIntoView({block:"center"});scene.focus({preventScroll:true});};
-        off.onclick=()=>{panel.remove();document.getElementById("scene").focus();};
+        visit.onclick=()=>{panel.hidden=true;document.getElementById("scene").focus({preventScroll:true});};
+        off.onclick=()=>{panel.querySelector("audio").pause();panel.remove();document.getElementById("music").setAttribute("aria-pressed","false");document.getElementById("scene").focus();};
       }
-      panel.scrollIntoView({block:"center"});
+      panel.hidden=false;
       return;
     }
     const [i,name]=({grip:[0,"DIY 砂纸"],art2:[1,"方格纸涂鸦"],art3:[2,"LOVE 涂鸦"]})[kind];
