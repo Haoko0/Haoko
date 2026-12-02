@@ -45,7 +45,21 @@
       return show(0);
     }
     if(kind==="monitor")return desktop();
-    if(kind==="speaker")return page("房间音响",'<p>Nujabes feat. Shing02 · Luv(sic.) pt3</p><iframe title="Luv(sic.) pt3 官方播放器" src="https://www.youtube-nocookie.com/embed/Fwv2gnCFDOc" allow="encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe><a href="https://www.youtube.com/watch?v=Fwv2gnCFDOc" target="_blank" rel="noopener">在 YouTube 收听</a>');
+    if(kind==="speaker"){
+      let panel=document.getElementById("room-audio");
+      if(!panel){
+        panel=document.createElement("section");
+        panel.id="room-audio";
+        panel.setAttribute("aria-label","房间音响");
+        panel.innerHTML='<p><strong>房间音响</strong> · Nujabes &amp; Shing02 — Luv(sic.) pt3</p><iframe title="Luv(sic.) pt3 页内播放器" style="display:block;width:min(100%,420px);height:236px;border:0;border-radius:12px;margin:.5rem 0" src="https://www.youtube-nocookie.com/embed/Fwv2gnCFDOc?playsinline=1&amp;autoplay=1" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe><button type="button">继续逛小岛</button><button type="button">关闭音响</button>';
+        document.querySelector("figure").after(panel);
+        const [visit,off]=panel.querySelectorAll("button");
+        visit.onclick=()=>{const scene=document.getElementById("scene");scene.scrollIntoView({block:"center"});scene.focus({preventScroll:true});};
+        off.onclick=()=>{panel.remove();document.getElementById("scene").focus();};
+      }
+      panel.scrollIntoView({block:"center"});
+      return;
+    }
     const [i,name]=({grip:[0,"DIY 砂纸"],art2:[1,"方格纸涂鸦"],art3:[2,"LOVE 涂鸦"]})[kind];
     page(name,'<img src="./wall'+i+'.webp" alt="'+name+'">'+(i===0?"<p>最好的礼物</p>":""));
   };
