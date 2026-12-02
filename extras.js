@@ -51,9 +51,11 @@
         panel=document.createElement("section");
         panel.id="room-audio";
         panel.setAttribute("aria-label","房间音响");
-        panel.innerHTML='<p><strong>房间音响</strong> · Nujabes &amp; Shing02 — Luv(sic.) pt3</p><iframe title="Luv(sic.) pt3 页内播放器" style="display:block;width:min(100%,420px);height:236px;border:0;border-radius:12px;margin:.5rem 0" src="https://www.youtube-nocookie.com/embed/Fwv2gnCFDOc?playsinline=1&amp;autoplay=1" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe><button type="button">继续逛小岛</button><button type="button">关闭音响</button>';
+        panel.innerHTML='<p><strong>房间音响</strong> · Nujabes &amp; Shing02 — Luv(sic.) pt3</p><iframe title="Luv(sic.) pt3 页内播放器" style="display:block;width:min(100%,420px);height:236px;border:0;border-radius:12px;margin:.5rem 0" src="https://www.youtube-nocookie.com/embed/Fwv2gnCFDOc?playsinline=1&amp;controls=1&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fhaoko0.github.io" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe><button type="button">播放 / 继续</button><button type="button">暂停</button><button type="button">继续逛小岛</button><button type="button">关闭音响</button>';
         document.querySelector("figure").after(panel);
-        const [visit,off]=panel.querySelectorAll("button");
+        const [play,pause,visit,off]=panel.querySelectorAll("button");
+        const command=func=>panel.querySelector("iframe").contentWindow.postMessage(JSON.stringify({event:"command",func,args:[]}),"https://www.youtube-nocookie.com");
+        play.onclick=()=>command("playVideo");pause.onclick=()=>command("pauseVideo");
         visit.onclick=()=>{const scene=document.getElementById("scene");scene.scrollIntoView({block:"center"});scene.focus({preventScroll:true});};
         off.onclick=()=>{panel.remove();document.getElementById("scene").focus();};
       }
