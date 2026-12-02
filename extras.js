@@ -33,6 +33,16 @@
     }frame=requestAnimationFrame(tick);
   }
   globalThis.openRoomExtra=kind=>{
+    if(kind==="bookcase"){
+      page("我的科幻启蒙",`<article class="verne">
+        <figure class="verne-cover"><div aria-hidden="true"><span>JULES VERNE</span><b>海底<br>两万里</b><i>鹦鹉螺号</i></div>
+        <img alt="《海底两万里》法文古典装帧封面" src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Vingt_mille_lieues_sous_les_mers.jpg"></figure>
+        <section><h2>海底两万里</h2><p>儒勒·凡尔纳 著</p><p>这是我最喜欢的一本书，也是我的科幻启蒙。</p>
+        <p>海上接连出现一个会发光的庞然大物。博物学家阿龙纳斯教授随船追踪，意外落水后，才发现脚下的“怪物”有一层金属外壳。</p><p>舱门打开，他和伙伴登上了尼摩船长的“鹦鹉螺号”。他们穿上潜水服，在海底森林间散步，也被困在南极的冰层之下。漫长航程中，最难看透的始终是那位熟悉每一道洋流、却不愿再踏上陆地的船长。</p>
+        <small><a href="https://commons.wikimedia.org/wiki/File:Vingt_mille_lieues_sous_les_mers.jpg">封面装帧 · Jean Engel</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small></section></article>`);
+      const cover=body.querySelector(".verne-cover img");cover.onerror=()=>{cover.hidden=true;};
+      return;
+    }
     if(kind==="album"){
       const pages=[["NiKo","niko.webp"],["方格纸涂鸦","sticker1.webp"],["LOVE 涂鸦","sticker2.webp"]];
       const caption=["真拿你没办法，坐好了，那是2026科隆Major朗盛竞技场的决赛赛场，一场熬走十余年遗憾、击碎全网嘲讽的封神全胜碾压。整座电竞殿堂人声鼎沸，只剩下键鼠敲击的脆响、道具爆破的轰鸣与千万观众悬在嗓子眼的心跳。外界所有人心里都压着一个刻板定论：只要站上Major决赛舞台，NiKo一定会软脚，多年数次临门一脚轰然坠落，波士顿、斯德哥尔摩一场场痛失冠军的画面，早被观众刻成了甩不掉的魔咒标签。Falcons坐拥银河战舰豪华阵容，却长久困在NiKo的决赛心魔里，无数次常规赛大杀四方，决赛关键时刻骤然隐身，空有步枪天花板的名头，Major冠军奖杯永远隔着一层捅不破的窗户纸。谁也不会想到，这场BO5巅峰对决，昔日屡屡折戟决赛的悲情巨星，会彻底撕碎“软脚虾”的枷锁。","三图打完，比分定格在干脆利落的3:0横扫，Falcons全程没有给FURIA半点喘息翻盘的余地。曾经缠绕NiKo十余年的Major无冠诅咒、决赛软脚的嘲讽标签，在朗盛竞技场漫天灯光里彻底粉碎。过往无数次距离奖杯一步之遥的遗憾、直播间铺天盖地的质疑、一次次决赛拉胯的名场面，全都化作此刻捧起Major冠军奖杯的滚烫荣光。这一场3:0完胜。"];

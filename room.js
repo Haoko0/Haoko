@@ -12,7 +12,7 @@
   const backdrop = [229, 246, 239];
   // Each placed object owns its touch target, including repeated flowers and stones.
   const experiences = {
-    bookcase:["转角书架","书架上排着彩色书脊。"],
+    bookcase:["转角书架","我的科幻启蒙：《海底两万里》。"],
     grip:["DIY 砂纸","最好的礼物"],album:["墙上相框","翻看照片和贴纸"],speaker:["音响","打开播放器"],
     water:["海水","水面漾开一圈涟漪。"], island:["草地和沙岸","小岛轻轻浮了一下。"],
     stone:["踏脚石","踏脚石跳了一下。"],bush:["灌木","叶子晃了晃。"],
@@ -343,6 +343,10 @@
       box([x,y+h/2,-2.40],[.105,h,.29],spines[(col+row)%5],{radius:.009});
       box([x,y+.07,-2.249],[.074,.016,.008],"e2d9c1");
     }
+    // A face-out volume at the front of the middle shelf.
+    box([-1.13,1.52,-2.19],[.34,.47,.065],"135361",{radius:.014});
+    box([-1.13,1.66,-2.153],[.24,.022,.008],"e4bd73");
+    puff([-1.13,1.47,-2.153],[.19,.049,.014],"d7ad68");
     // Move the display to the left wall and set the large window behind the desk.
     for(const surface of surfaces){
       const kind=items[surface.group].kind;
@@ -584,7 +588,7 @@
     const object=room.items[id];
     if(!object) return;
     const {kind,label}=object,entry=experiences[kind];
-    if(["grip","album","monitor","speaker"].includes(kind)){
+    if(["bookcase","grip","album","monitor","speaker"].includes(kind)){
       if(kind==="monitor"){states[room.items.findIndex(o=>o.kind==="tower")]=0;setAppearance(room,states);schedule();}
       globalThis.openRoomExtra(kind);return;
     }
