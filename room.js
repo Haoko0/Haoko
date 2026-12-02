@@ -256,6 +256,7 @@
       if(kind==="album") box([x,y,-2.70],[w+.12,h+.12,.08],"ad8769",{radius:.032});
       box([x,y,-2.681],[w+.025,h+.025,.055],"a98c79");
       const pixels=globalThis.wallTextures?.[i];
+      part="print";
       box([x,y,-2.645],[w,h,.015],"eed4c2",{step:w/62,texture:(p,axis,sign,base)=>{
         if(!pixels||axis!==2||sign<0)return base;
         const ix=clamp(Math.round((p[0]/w+.5)*63),0,63),iy=clamp(Math.round((.5-p[1]/h)*31),0,31);
@@ -348,6 +349,10 @@
       if(!["window","shelf","doll","album","grip"].includes(kind))continue;
       for(const vertex of surface.vertices){
         const [x,y,z]=vertex.pos,[nx,ny,nz]=vertex.n;
+        if(surface.part==="print"&&nz>.999){
+          const album=kind==="album";
+          vertex.print=[(x-(album?1.56:-.77))/(album?.90:1.86)+.5,.5-(y-(album?2.39:2.12))/(album?.60:.51),album?2:1];
+        }
         if(kind==="window"){vertex.pos=[1.48-(z-.22)*1.53,y+.12,-2.65+(x+3.44)];vertex.n=[-nz,ny,nx];}
         else {vertex.pos=[-3.49+(z+2.7),y,-x+(kind==="album"?3.35:-.72)];vertex.n=[nz,ny,-nx];}
       }
@@ -364,11 +369,12 @@
       }
       return true;
     }
-    const vertices=[], colors=[], indices=[], groups=[], parts=[];
+    const vertices=[], colors=[], indices=[], groups=[], parts=[],printUV=[];
     const partIds={"":0,leftDoor:1,rightDoor:2,screen:3,indicator:4,shade:5};
     for(const surface of surfaces) {
       const start=vertices.length/3;
-      for(const {pos,n,base} of surface.vertices) {
+      for(const {pos,n,base,print} of surface.vertices) {
+        printUV.push(...(print||[0,0,0]));
         const p=pos.map((v,k)=>v+n[k]*.022);
         let occlusion=0;
         for(const b of blockers) {
@@ -394,7 +400,7 @@
     }
     for(const object of items) object.center=object.min.map((v,k)=>(v+object.max[k])/2);
     const pos=new Float32Array(vertices),color=new Uint8Array(colors);
-    return {pos,color,restPos:pos.slice(),restColor:color.slice(),parts:new Uint8Array(parts),
+    return {pos,color,printUV:new Float32Array(printUV),prints:[],restPos:pos.slice(),restColor:color.slice(),parts:new Uint8Array(parts),
       idx:new Uint32Array(indices),groups:new Uint8Array(groups),items,sky:backdrop};
   }
 
@@ -497,6 +503,7 @@
     for(let t=0;t<ids.length;t+=3) {
       if(view.held!==undefined && scene.groups[ids[t]]===view.held) continue;
       const a=ids[t]*3,b=ids[t+1]*3,c=ids[t+2]*3;
+      const uv=scene.printUV,tex=uv&&scene.prints[uv[a+2]];
       const ax=xy[a],ay=xy[a+1], bx=xy[b],by=xy[b+1],cx=xy[c],cy=xy[c+1];
       const det=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
       if(det>=-.0001) continue;
@@ -511,6 +518,14 @@
           if(z<=buffer[k]) continue;
           buffer[k]=z;
           if(hitMap) hitMap[k]=scene.groups[ids[t]];
+          if(tex){
+            const u=clamp(uv[a]+s*(uv[b]-uv[a])+q*(uv[c]-uv[a]),0,1)*(tex.width-1);
+            const v=clamp(uv[a+1]+s*(uv[b+1]-uv[a+1])+q*(uv[c+1]-uv[a+1]),0,1)*(tex.height-1);
+            const ix=Math.floor(u),iy=Math.floor(v),fx=u-ix,fy=v-iy,tl=4*(iy*tex.width+ix);
+            const tr=tl+(ix+1<tex.width?4:0),row=iy+1<tex.height?4*tex.width:0;
+            for(let ch=0;ch<3;ch++)pixels[k*4+ch]=((1-fy)*((1-fx)*tex.data[tl+ch]+fx*tex.data[tr+ch])+fy*((1-fx)*tex.data[tl+row+ch]+fx*tex.data[tr+row+ch]))*(sky===backdrop?1:.78);
+            continue;
+          }
           for(let ch=0;ch<3;ch++) pixels[k*4+ch]=colors[a+ch]+s*(colors[b+ch]-colors[a+ch])+q*(colors[c+ch]-colors[a+ch]);
         }
       }
@@ -525,6 +540,13 @@
   const ctx=canvas.getContext("2d",{alpha:false});
   if(!ctx) return;
   const room=buildRoom(), view={...initial};
+  if(typeof Image!=="undefined")["wall0.webp","niko.webp"].forEach((file,i)=>{
+    const img=new Image();img.onload=()=>{
+      const sheet=document.createElement("canvas");sheet.width=img.naturalWidth;sheet.height=img.naturalHeight;
+      const paint=sheet.getContext("2d");paint.drawImage(img,0,0);
+      room.prints[i+1]=paint.getImageData(0,0,sheet.width,sheet.height);schedule();
+    };img.src="./"+file;
+  });
   const zones={desk:{yaw:.22,pitch:.27,focus:[1.55,1.31,-1.91,3.39,3.12]},
     gallery:{yaw:1.32,pitch:.15,focus:[-3.28,1.83,.75,3.65,2.65]},
     bed:{yaw:.75,pitch:.49,focus:[-2.1,.85,.55,3.65,3.25]},
