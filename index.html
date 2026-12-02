@@ -39,6 +39,12 @@
       padding: .85rem 0; flex-wrap: wrap; }
     .hint { font-size: .875rem; color: #62665d; }
     .controls { display: flex; align-items: center; gap: .24rem; }
+    .explore { width: 100%; border-top: 1px solid #e1ded2; padding-top: .65rem; }
+    .explore summary { width: fit-content; min-height: 44px; cursor: pointer; font-size: .9rem; padding: .7rem .2rem; }
+    .pick-row { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin: .25rem 0; }
+    select, #play-object { min-height: 44px; color: #39493e; font: inherit; font-size: 1rem;
+      border: 1px solid #d2daca; background: #fcfdf7; border-radius: .55rem; padding: .45rem .7rem; }
+    #play-object { background: #e2efdf; }
     [hidden] { display: none !important; }
     button { min-height: 44px; min-width: 44px; cursor: pointer; color: inherit; border: 0;
       padding: 0 .72rem; font: inherit; font-size: .875rem; border-radius: .35rem; background: transparent; }
@@ -57,7 +63,7 @@
       button { padding-inline: .55rem; }
     }
   </style>
-  <script defer src="./room.js"></script>
+  <script defer src="./room.js?v=explore2"></script>
 </head>
 <body>
   <header>
@@ -76,7 +82,7 @@
           <canvas id="scene" tabindex="0" role="img" aria-label="可旋转的三维房间小岛。左边是蓝白条纹床和衣柜，右边是电脑桌。可用方向键旋转、加减键缩放、Home 键复位。"></canvas>
         </div>
         <figcaption id="room-controls" hidden>
-          <span class="hint">拖动小岛转一转，轻点家具弹一弹。</span>
+          <span class="hint" id="reaction" role="status" aria-live="polite">拖动小岛换个角度，轻点任意物件看看。</span>
           <div class="controls" role="group" aria-label="调整房间视角">
             <button type="button" data-action="left">左转</button>
             <button type="button" data-action="right">右转</button>
@@ -85,6 +91,13 @@
             <button type="button" class="zoom" data-action="in" aria-label="放大">+</button>
             <button type="button" data-action="reset">复位</button>
           </div>
+          <details class="explore">
+            <summary>从清单里选物件</summary>
+            <div class="pick-row">
+              <select id="object-picker" aria-label="选择小岛上的物件"></select>
+              <button id="play-object" type="button">互动一下</button>
+            </div>
+          </details>
         </figcaption>
       </figure>
     </section>

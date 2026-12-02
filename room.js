@@ -9,10 +9,37 @@
   const rgb = (hex) => [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16));
   const initial = { yaw: .56, pitch: .49, zoom: 1 };
   const backdrop = [229, 246, 239];
+  // Each placed object owns its touch target, including repeated flowers and stones.
+  const experiences = {
+    water:["海水","水面漾开一圈涟漪。"], island:["草地和沙岸","小岛轻轻浮了一下。"],
+    stone:["踏脚石","踏脚石跳了一下。"],bush:["灌木","叶子晃了晃。"],
+    tree:["果树","树枝和果子一起摇了摇。"], fruit:["果子","果子变成了蜜桃色。","果子恢复了杏色。"],
+    flower:["小花","小花向你点了点头。"],floor:["木地板","木地板变成了蜂蜜色。","木地板恢复了原木色。"],
+    wall:["墙面","换上了淡紫色。","换回了原来的暖色。"],
+    window:["窗户","窗外天色暗了，房间进入傍晚。","阳光又照进房间了。"],
+    wardrobe:["衣柜","打开柜门，里面是叠好的衣服。","两扇小门合上了。"],
+    bed:["床架和床垫","床垫轻轻颠了一下。"],quilt:["蓝白条纹被","被面鼓起一个小波浪。"],
+    pillow:["枕头","枕头被按扁，又鼓起来了。"],bear:["小熊抱枕","小熊歪头和你打招呼。"],
+    shelf:["展示搁板","这里留给那件一起画的陶瓷娃娃。"],desk:["书桌","桌面轻轻晃了晃。"],
+    mat:["桌垫","桌垫换成了蜜桃色。","桌垫换回了薄荷色。"],
+    monitor:["显示器","屏幕切到了像素星空。","屏幕切回了落日山景。"],
+    keyboard:["键盘","键帽一起亮了一下。"],key:["键帽","按下了这个键。"],
+    mouse:["鼠标","鼠标切换了屏幕上的指针位置。"],
+    tower:["电脑主机","电脑休眠了，屏幕熄灭。","电脑启动了，屏幕亮起。"],
+    lamp:["蘑菇灯","灯亮了，桌面落下一圈暖光。","灯关上了。"],
+    chair:["椅子","把椅子拉出来了。","把椅子推回桌边了。"],
+    rug:["小花地毯","地毯的花瓣换成了樱花粉。","地毯恢复了奶油色。"]
+  };
 
   function buildRoom() {
-    const surfaces = [], blockers = [];
-    let group=0;
+    const surfaces = [], blockers = [], items=[];
+    let group, part="";
+    function item(kind,label=experiences[kind][0],parent=null) {
+      group=items.length; part="";
+      items.push({kind,label,parent,min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]});
+      return group;
+    }
+    const water=item("water");
     // Boxes with a radius have a rounded silhouette and smooth edge normals.
     function box(center, size, hex, options = {}) {
       const { radius = 0, step = .37, angle = 0, texture, shade = false } = options;
@@ -53,7 +80,7 @@
             else indices.push(ul,d,u,ul,l,d);
           }
         }
-        surfaces.push({id,vertices,indices,group});
+        surfaces.push({id,vertices,indices,group,part});
       }
     }
     function puff(center,size,color) {
@@ -68,7 +95,7 @@
           indices.push(ul,d,u,ul,l,d);
         }
       }
-      surfaces.push({id:surfaces.length,vertices,indices,group});
+      surfaces.push({id:surfaces.length,vertices,indices,group,part});
     }
     const oak="dba17e", paleOak="e9be91", walnut="bd896d", linen="fff2dd";
     function timber(center,size,color,options={}) {
@@ -93,23 +120,29 @@
           indices.push(ul,d,u,ul,l,d);
         }
       }
-      surfaces.push({id:surfaces.length,vertices,indices,group:0});
+      surfaces.push({id:surfaces.length,vertices,indices,group,part});
     }
-    island();
+    item("island"); island();
     // Three short stepping stones lead from the lawn to the open side.
-    for(const [x,z,w] of [[1.10,3.11,.60],[1.30,3.44,.54],[1.51,3.78,.44]])
+    for(const [i,[x,z,w]] of [[1.10,3.11,.60],[1.30,3.44,.54],[1.51,3.78,.44]].entries()) {
+      item("stone","踏脚石 "+(i+1));
       puff([x,-.261,z],[w,.12,.28],"e6cab0");
-    function bush(x,z,k) {
+    }
+    function bush(x,z,k,label) {
+      item("bush",label);
       puff([x,-.10,z],[.83*k,.59*k,.69*k],"92c49b");
       puff([x-.30*k,-.13,z+.09*k],[.55*k,.43*k,.50*k],"aed29c");
     }
-    bush(-4.06,-.76,1.04); bush(3.81,-1.13,.99); bush(-2.31,3.13,.61);
+    bush(-4.06,-.76,1.04,"窗外的灌木"); bush(3.81,-1.13,.99,"果树旁的灌木"); bush(-2.31,3.13,.61,"花丛旁的灌木");
     // A round fruit tree grows beside the house.
+    const tree=item("tree");
     box([4.03,.12,-1.51],[.205,.89,.21],"c59974",{radius:.09});
     puff([4.03,.94,-1.51],[.96,1.13,.91],"9bc99a");
     puff([3.81,.82,-1.53],[.62,.66,.63],"a7d19d");
-    for(const [x,y,z] of [[4.24,1.08,-1.14],[3.83,.81,-1.14],[4.33,.78,-1.31]])
+    for(const [i,[x,y,z]] of [[4.24,1.08,-1.14],[3.83,.81,-1.14],[4.33,.78,-1.31]].entries()) {
+      item("fruit","果子 "+(i+1),tree);
       puff([x,y,z],[.17,.18,.16],"f2ae91");
+    }
     function blossom(x,z,petal) {
       const y=-.03;
       box([x,-.12,z],[.029,.30,.029],"92b786");
@@ -120,15 +153,18 @@
       }
       puff([x,y+.034,z+.038],[.076,.076,.062],"f2c669");
     }
-    for(const [x,z,col] of [[-1.84,3.24,"fff0cd"],[-1.56,3.48,"edb0a8"],[-1.22,3.25,"fff0cd"],
-      [3.91,.35,"ffc4b7"],[4.17,.06,"fff1c6"],[-4.04,1.24,"ffdfa8"]]) blossom(x,z,col);
+    for(const [i,[x,z,col]] of [[-1.84,3.24,"fff0cd"],[-1.56,3.48,"edb0a8"],[-1.22,3.25,"fff0cd"],
+      [3.91,.35,"ffc4b7"],[4.17,.06,"fff1c6"],[-4.04,1.24,"ffdfa8"]].entries()) {
+      item("flower","岸边小花 "+(i+1)); blossom(x,z,col);
+    }
     // A pastel lagoon is suggested by soft, irregular tide lines.
+    group=water;
     for(const [x,z,w] of [[-2.1,4.42,.85],[-2.5,4.55,.38],[3.72,3.79,.64],
       [4.01,3.66,.37],[5.35,.95,.63],[-5.23,1.55,.49]]) {
       puff([x,-.79,z],[w,.018,.12],"c1dfd0");
     }
     // Cutaway walls, staggered oak boards, and warm white skirting.
-    box([0,-.18,0],[7.42,.36,5.83],"ddb29b",{radius:.165});
+    item("floor"); box([0,-.18,0],[7.42,.36,5.83],"ddb29b",{radius:.165});
     box([0,-.077,0],[7.31,.14,5.70],"efc396",{radius:.06});
     const planks=["e1bfa2","e5c6aa","eacbb0","e3c0a1","e6c5a7"];
     for(let row=0;row<15;row++) {
@@ -140,13 +176,13 @@
         start=end; index++;
       }
     }
-    box([0,1.46,-2.82],[7.36,2.92,.21],"f3d8c5",{step:.19,radius:.10});
-    box([-3.61,1.46,0],[.21,2.92,5.72],"fae6b9",{step:.19,radius:.10});
+    item("wall","展示墙"); box([0,1.46,-2.82],[7.36,2.92,.21],"f3d8c5",{step:.19,radius:.10});
     box([0,.092,-2.684],[7.09,.18,.105],"e8bda3",{radius:.045});
+    item("wall","窗边的墙"); box([-3.61,1.46,0],[.21,2.92,5.72],"fae6b9",{step:.19,radius:.10});
     box([-3.474,.092,0],[.12,.18,5.48],"edc89f",{radius:.05});
 
     // Recessed window, blue daylight, timber mullions and a projecting sill.
-    box([-3.485,1.91,.22],[.10,1.44,2.06],"d4a884",{radius:.048});
+    item("window"); box([-3.485,1.91,.22],[.10,1.44,2.06],"d4a884",{radius:.048});
     box([-3.423,1.91,.22],[.022,1.23,1.85],"c5d6cf",{step:.08,
       texture:(p,axis,sign,base)=>{
         const hill=-.21+.085*Math.cos(p[2]*4)+.021*Math.sin(p[2]*9);
@@ -159,19 +195,27 @@
     timber([-3.39,1.23,.22],[.32,.10,2.13],"e1af87",{radius:.048});
 
     // Wardrobe at the back left, with two framed doors and dark brass pulls.
-    group=1;
+    item("wardrobe");
     for(const x of [-3.17,-2.05]) puff([x,.105,-1.88],[.27,.25,.26],"cf9b81");
     timber([-2.61,1.22,-2.17],[1.71,2.23,.90],"d49f97",{shade:true,radius:.14});
+    // Folded linens behind the hinged doors.
+    box([-2.61,1.20,-1.705],[1.49,1.93,.046],"966f66");
+    for(const y of [.53,1.16,1.79]) {
+      for(let n=0;n<2;n++) box([-2.79,y+.08+n*.12,-1.66],[.58,.11,.055],n?"b3c9c1":"e7c5a1",{radius:.026});
+      box([-2.61,y,-1.67],[1.40,.055,.06],"dfba99");
+    }
     for(const x of [-3.017,-2.203]) {
+      part=x < -2.61 ? "leftDoor" : "rightDoor";
       timber([x,1.22,-1.70],[.789,2.01,.16],"eeb9b0",{radius:.075});
       timber([x,1.22,-1.633],[.678,1.89,.09],"f1c4b8",{radius:.042});
+      puff([x < -2.61 ? -2.73:-2.49,1.17,-1.55],[.14,.14,.11],"fff0b9");
     }
-    for(const x of [-2.73,-2.49]) puff([x,1.17,-1.55],[.14,.14,.11],"fff0b9");
+    part="";
     // A shallow scalloped trim, like the edge of a biscuit tin.
     for(let i=0;i<7;i++) puff([-3.27+i*.22,2.16,-1.635],[.26,.17,.11],"f7d2c4");
 
     // Bed below the window. The blue-and-ivory bands continue down both sides.
-    group=2;
+    const bed=item("bed");
     const bx=-2.28, bz=.7;
     for(const x of [bx-.77,bx+.77]) for(const z of [bz-1.17,bz+1.17])
       puff([x,.14,z],[.265,.27,.26],"d39d81");
@@ -183,14 +227,18 @@
     const bandWidth=2.30/8;
     const seams=Array.from({length:7},(_,i)=>(i+1)*bandWidth-1.15)
       .flatMap(z=>[z-.001,z+.001]);
+    item("quilt",undefined,bed);
     box([bx,.676,.999],[1.985,.36,2.30],"e7e7df",{
       radius:.168,shade:true,seams,step:.16,
       texture:([x,y,z])=>stripeColors[clamp(Math.floor((z+1.15)/bandWidth),0,7)%4]
     });
     box([bx,.793,-.10],[1.95,.195,.26],"cbdfed",{radius:.091});
-    for(const x of [bx-.43,bx+.43]) puff([x,.744,-.48],[.88,.31,.53],linen);
+    for(const x of [bx-.43,bx+.43]) {
+      item("pillow",x<bx?"左边的枕头":"右边的枕头",bed);
+      puff([x,.744,-.48],[.88,.31,.53],linen);
+    }
     // One sleepy butter-yellow cushion with two round ears.
-    puff([bx,.97,-.45],[.63,.49,.28],"f4cc82");
+    item("bear",undefined,bed); puff([bx,.97,-.45],[.63,.49,.28],"f4cc82");
     for(const side of [-1,1]) {
       puff([bx+side*.236,1.166,-.46],[.19,.18,.17],"eac282");
       puff([bx+side*.109,.994,-.315],[.048,.052,.032],"694e47");
@@ -200,23 +248,23 @@
 
     // The unobstructed central wall is reserved for the skateboard and griptape.
     // A small shelf below it is sized for a ceramic figure.
-    group=0;
+    item("shelf");
     timber([-.84,.99,-2.54],[1.32,.12,.34],"dfaf93",{shade:true,radius:.057});
     for(const x of [-1.33,-.35]) timber([x,.91,-2.61],[.045,.12,.15],oak);
 
     // Desk and gaming PC.
-    group=3;
+    const desk=item("desk");
     const dx=1.65,dz=-1.99;
     for(const x of [dx-1.15,dx+1.15]) for(const z of [dz-.42,dz+.42])
       timber([x,.484,z],[.16,.925,.16],"dcaf88",{shade:true,radius:.07});
     timber([dx,.857,dz-.40],[2.37,.13,.085],oak);
     timber([dx,.961,dz],[2.57,.18,1.09],"ecc499",{radius:.08,shade:true});
-    box([1.49,1.071,-1.94],[1.36,.029,.57],"a7bbaf",{radius:.013});
-    group=4;
+    item("mat",undefined,desk); box([1.49,1.071,-1.94],[1.36,.029,.57],"a7bbaf",{radius:.013});
+    item("monitor",undefined,desk);
     box([1.44,1.078,-2.197],[.43,.036,.23],"535554",{radius:.016});
     box([1.44,1.24,-2.23],[.079,.32,.07],"4c5051");
     box([1.44,1.56,-2.243],[1.39,.84,.164],"9bb8ad",{radius:.077,shade:true});
-    box([1.44,1.564,-2.154],[1.263,.693,.016],"818f9b",{radius:.007,step:.045,
+    part="screen"; box([1.44,1.564,-2.154],[1.263,.693,.016],"818f9b",{radius:.007,step:.045,
       texture:(p,axis,sign,base)=>{
         const ridge1=-.02+.084*Math.sin(p[0]*5+.8)+.035*Math.cos(p[0]*12);
         const ridge2=-.15+.065*Math.sin(p[0]*7-1.1);
@@ -225,28 +273,31 @@
         if(Math.hypot(p[0]-.32,p[1]-.15)<.067) return [249,215,160];
         return [202+p[1]*20,183+p[1]*20,158+p[1]*31];
       }});
-    box([1.39,1.09,-1.82],[.76,.036,.238],"414747",{radius:.013});
+    const keyboard=item("keyboard",undefined,desk); box([1.39,1.09,-1.82],[.76,.036,.238],"414747",{radius:.013});
+    const rows=["1234567890-+=","QWERTYUIOP[]↵","ASDFGHJKL;'↑→",["Ctrl","Alt","Fn","空格","AltGr","←","↓","→"]];
     for(let row=0;row<4;row++) for(let k=0;k<(row===3?8:13);k++) {
       const wide=row===3&&k===3;
       const offset=(row===3&&k>3)?.24:0;
+      item("key",rows[row][k]+" 键",keyboard);
       box([1.067+k*.052+offset+(wide?.12:0),1.112,-1.894+row*.047],
         [wide?.279:.044,.013,.032],row===0?"84918e":"788481");
     }
-    box([1.985,1.113,-1.80],[.109,.073,.168],"dfd8c9",{radius:.033});
+    item("mouse",undefined,desk); box([1.985,1.113,-1.80],[.109,.073,.168],"dfd8c9",{radius:.033});
+    item("tower");
     box([2.62,.463,-2.01],[.449,.864,.71],"99afa6",{radius:.089,shade:true});
     box([2.62,.461,-1.658],[.349,.706,.046],"b6c7b7",{radius:.021});
     for(let i=0;i<6;i++) box([2.62,.29+i*.055,-1.628],[.195,.015,.015],"81998e",{radius:.007});
-    puff([2.69,.71,-1.626],[.046,.046,.027],"fadd9f");
+    part="indicator"; puff([2.69,.71,-1.626],[.046,.046,.027],"fadd9f");
     // A little mushroom reading lamp, in apricot and strawberry milk.
-    group=3;
+    item("lamp",undefined,desk);
     puff([2.52,1.104,-2.11],[.32,.097,.30],"f3c2a3");
     puff([2.52,1.27,-2.11],[.16,.35,.15],"f2dfbf");
-    puff([2.52,1.461,-2.11],[.50,.31,.47],"eea6a5");
+    part="shade"; puff([2.52,1.461,-2.11],[.50,.31,.47],"eea6a5");
     for(const [x,y,z] of [[2.42,1.549,-1.964],[2.62,1.528,-1.947],[2.53,1.597,-2.1]])
       puff([x,y,z],[.072,.04,.065],"ffddc8");
 
     // Tucked-in chair, with a muted olive upholstered seat and shaped back.
-    group=5;
+    item("chair");
     const cx=1.34,cz=-.86;
     for(const x of [cx-.25,cx+.25]) for(const z of [cz-.22,cz+.22])
       timber([x,.258,z],[.105,.50,.105],oak,{radius:.044,shade:true});
@@ -255,7 +306,7 @@
     puff([cx,.974,cz+.247],[.78,.42,.18],"a6cbbb");
 
     // A woven, pale rug anchors the otherwise clear floor.
-    group=0;
+    item("rug");
     // A daisy-shaped tufted rug, with a custard centre.
     for(let i=0;i<8;i++) {
       const a=i*Math.PI/4;
@@ -276,7 +327,8 @@
       }
       return true;
     }
-    const vertices=[], colors=[], indices=[], groups=[];
+    const vertices=[], colors=[], indices=[], groups=[], parts=[];
+    const partIds={"":0,leftDoor:1,rightDoor:2,screen:3,indicator:4,shade:5};
     for(const surface of surfaces) {
       const start=vertices.length/3;
       for(const {pos,n,base} of surface.vertices) {
@@ -293,14 +345,68 @@
         const light=.81+.14*n[1]+.095*n[2]+.18*diffuse*(1-.86*shadow)-occlusion;
         vertices.push(...pos);
         groups.push(surface.group);
+        parts.push(partIds[surface.part]||0);
+        const object=items[surface.group];
+        for(let k=0;k<3;k++) {
+          object.min[k]=Math.min(object.min[k],pos[k]);
+          object.max[k]=Math.max(object.max[k],pos[k]);
+        }
         colors.push(...base.map((v,k)=>clamp(v*light+[2,1,-1][k]*diffuse,0,255)));
       }
       for(const i of surface.indices) indices.push(start+i);
     }
-    return {pos:new Float32Array(vertices), color:new Uint8Array(colors), idx:new Uint32Array(indices),groups:new Uint8Array(groups)};
+    for(const object of items) object.center=object.min.map((v,k)=>(v+object.max[k])/2);
+    const pos=new Float32Array(vertices),color=new Uint8Array(colors);
+    return {pos,color,restPos:pos.slice(),restColor:color.slice(),parts:new Uint8Array(parts),
+      idx:new Uint32Array(indices),groups:new Uint8Array(groups),items,sky:backdrop};
   }
 
-  const anchors=[[0,0,0],[-2.61,0,-2.17],[-2.28,0,.7],[1.65,0,-1.99],[1.6,1.05,-2.16],[1.34,0,-.86]];
+  // Rebuild the pose from the resting model so independent switches compose and reverse exactly.
+  function setAppearance(scene,state) {
+    const {pos,color,restPos,restColor,groups,parts,items}=scene;
+    const on=kind=>state[items.findIndex(item=>item.kind===kind)];
+    const dusk=on("window"),warm=on("lamp"),sleep=on("tower"),stars=on("monitor"),cursor=on("mouse");
+    scene.sky=dusk?[185,195,215]:backdrop;
+    pos.set(restPos); color.set(restColor);
+    for(let i=0;i<groups.length;i++) {
+      const j=i*3,id=groups[i],kind=items[id].kind,part=parts[i],active=state[id];
+      const x=pos[j],y=pos[j+1],z=pos[j+2];
+      let r=color[j],g=color[j+1],b=color[j+2];
+      if(active) {
+        if(kind==="wardrobe" && (part===1||part===2)) {
+          const left=part===1,hx=left?-3.412:-1.808,hz=-1.70;
+          const a=left?-1.21:1.21;
+          pos[j]=hx+(x-hx)*Math.cos(a)+(z-hz)*Math.sin(a);
+          pos[j+2]=hz-(x-hx)*Math.sin(a)+(z-hz)*Math.cos(a);
+        }
+        if(kind==="chair") pos[j+2]+=.43;
+        if(kind==="fruit") {r+=6;g-=42;b+=5;}
+        if(kind==="wall") {r-=17;g-=28;b+=20;}
+        if(kind==="floor") {g-=13;b-=25;}
+        if(kind==="rug" && y<.10) {g-=31;b-=5;}
+        if(kind==="mat") {r+=44;g-=10;b-=9;}
+      }
+      if(dusk) {r*=.78;g*=.75;b=Math.min(255,b*.90+9);}
+      if(warm && ((kind==="lamp"&&part===5)||kind==="desk"||kind==="wall"||kind==="mat")) {
+        const reach=part===5?1:Math.max(0,1-Math.hypot(x-2.52,y-1.46,z+2.11)/1.38);
+        r+=(255-r)*reach*.93;g+=(233-g)*reach*.93;b+=(153-b)*reach*.9;
+      }
+      if(part===3) {
+        if(sleep) {r=48;g=57;b=61;}
+        else {
+          if(stars) {
+            const u=x-1.44,v=y-1.564;
+            const star=Math.cos(u*53+v*12)*Math.cos(v*67-u*13)>.91 && v>-.12;
+            r=star?249:68+22*v;g=star?218:77+23*v;b=star?162:115+33*v;
+          }
+          if(cursor && Math.abs(x-1.66)<.038 && Math.abs(y-1.60)<.037) {r=252;g=244;b=219;}
+        }
+      }
+      if(part===4 && sleep) {r=92;g=98;b=91;}
+      color[j]=clamp(r,0,255);color[j+1]=clamp(g,0,255);color[j+2]=clamp(b,0,255);
+    }
+  }
+
   function project(scene,w,h,view) {
     const c=Math.cos(view.yaw),s=Math.sin(view.yaw),ct=Math.cos(view.pitch),st=Math.sin(view.pitch);
     const right=[c,0,-s], up=[-s*st,ct,-c*st], depth=[s*ct,st,c*ct];
@@ -308,9 +414,21 @@
     let left=Infinity,rightEdge=-Infinity,top=-Infinity,bottom=Infinity;
     for(let i=0;i<pos.length;i+=3) {
       let x=pos[i],y=pos[i+1],z=pos[i+2];
-      if(view.squish && view.picked===scene.groups[i/3]) {
-        const [ox,oy,oz]=anchors[view.picked],amount=view.squish;
-        x=ox+(x-ox)*(1+amount*.42); y=oy+(y-oy)*(1-amount); z=oz+(z-oz)*(1+amount*.42);
+      const id=scene.groups[i/3];
+      if(view.squish && view.affected[id]) {
+        const {center,min,kind}=scene.items[view.picked],amount=view.squish;
+        if(kind==="island"||kind==="stone") y+=Math.abs(amount)*(kind==="stone"?1.5:.67);
+        else if(kind==="flower"||kind==="bush"||kind==="tree"||kind==="bear"||kind==="shelf") {
+          const a=amount*(kind==="bear"?1.7:1.1),dx=x-center[0],dy=y-min[1];
+          x=center[0]+Math.cos(a)*dx-Math.sin(a)*dy;
+          y=min[1]+Math.sin(a)*dx+Math.cos(a)*dy;
+        } else if(kind==="quilt") y+=amount*.9*Math.cos((z-center[2])*2.6);
+        else if(kind==="key"||kind==="keyboard") y-=Math.abs(amount)*.17;
+        else {
+          x=center[0]+(x-center[0])*(1+amount*.4);
+          y=min[1]+(y-min[1])*(1-amount);
+          z=center[2]+(z-center[2])*(1+amount*.4);
+        }
       }
       const u=x*right[0]+z*right[2],v=x*up[0]+y*up[1]+z*up[2];
       projected[i]=u; projected[i+1]=v; projected[i+2]=x*depth[0]+y*depth[1]+z*depth[2];
@@ -330,7 +448,8 @@
     const xy=project(scene,width,height,view), colors=scene.color, ids=scene.idx;
     const pixels=new Uint8ClampedArray(width*height*4), buffer=new Float32Array(width*height);
     buffer.fill(-Infinity);
-    new Uint32Array(pixels.buffer).fill((255<<24)|(backdrop[2]<<16)|(backdrop[1]<<8)|backdrop[0]);
+    const sky=scene.sky;
+    new Uint32Array(pixels.buffer).fill((255<<24)|(sky[2]<<16)|(sky[1]<<8)|sky[0]);
     for(let t=0;t<ids.length;t+=3) {
       const a=ids[t]*3,b=ids[t+1]*3,c=ids[t+2]*3;
       const ax=xy[a],ay=xy[a+1], bx=xy[b],by=xy[b+1],cx=xy[c],cy=xy[c+1];
@@ -354,20 +473,82 @@
     return pixels;
   }
   if(typeof module!=="undefined" && module.exports) {
-    module.exports={buildRoom,render,project,initial};
+    module.exports={buildRoom,render,project,initial,setAppearance,experiences};
     return;
   }
   const canvas=document.querySelector("#scene"), viewport=canvas.parentElement;
   const ctx=canvas.getContext("2d",{alpha:false});
   if(!ctx) return;
   const room=buildRoom(), view={...initial};
+  const states=new Uint8Array(room.items.length);
+  const picker=document.getElementById("object-picker"),feedback=document.getElementById("reaction");
+  const sections={};
+  const outdoor=new Set(["water","island","stone","bush","tree","fruit","flower"]);
+  for(const [id,object] of room.items.entries()) {
+    const section=outdoor.has(object.kind)?"岛上与海边":object.kind==="key"?"键盘上的按键":"房间里";
+    if(!sections[section]) {
+      sections[section]=document.createElement("optgroup");
+      sections[section].label=section; picker.append(sections[section]);
+    }
+    const option=document.createElement("option");
+    option.value=String(id); option.textContent=object.label; sections[section].append(option);
+  }
+  picker.value=String(room.items.findIndex(object=>object.kind==="lamp"));
+  let typed="";
   let pending=false, drag=null, bounce=null, hitMap;
+  function interact(id,point) {
+    const object=room.items[id];
+    if(!object) return;
+    const {kind,label}=object,entry=experiences[kind];
+    let message=entry[1];
+    const tower=room.items.findIndex(item=>item.kind==="tower");
+    if(entry.length===3) {
+      states[id]^=1; message=entry[states[id]?1:2];
+    }
+    if(kind==="mouse") {
+      states[id]^=1;
+      message=states[id]?"屏幕上出现了一个亮点。":"屏幕上的亮点消失了。";
+    }
+    if(kind==="key") {
+      if(states[tower]) message="电脑正在休眠，点主机可以唤醒它。";
+      else {
+        const key=label.slice(0,-2);
+        if(key==="↵") {typed="";message="换行了。";}
+        else if(key.length===1||key==="空格") {
+          typed=(typed+(key==="空格"?"　":key)).slice(-32);
+          message="输入了「"+typed+"」。";
+        } else message="按下了 "+key+"。";
+      }
+    }
+    if(states[tower] && (kind==="monitor"||kind==="mouse")) {
+      states[id]^=1; message="屏幕正在休眠，点主机可以唤醒它。";
+    }
+    if(entry.length===3 || kind==="mouse") setAppearance(room,states);
+    picker.value=String(id);
+    feedback.textContent=label+" · "+message;
+    view.picked=id;
+    view.affected=room.items.map((item,index)=>{
+      if(kind==="island") return item.kind!=="water";
+      let ancestor=index;
+      while(ancestor!==null) {
+        if(ancestor===id) return true;
+        ancestor=room.items[ancestor].parent;
+      }
+      return false;
+    });
+    view.squish=0;
+    const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    bounce=reduced?null:{start:performance.now(),point:point||[.16,.80]};
+    schedule();
+  }
+  document.getElementById("play-object").addEventListener("click",()=>interact(Number(picker.value)));
   function draw(now) {
     pending=false;
     const rect=viewport.getBoundingClientRect();
     if(!rect.width||!rect.height) return;
+    let time=0;
     if(bounce) {
-      const time=(now-bounce.start)/1000;
+      time=(now-bounce.start)/1000;
       view.squish=.18*Math.exp(-5.8*time)*Math.sin(16*time);
       if(time>.73) { bounce=null; view.squish=0; }
     }
@@ -378,6 +559,25 @@
     const image=ctx.createImageData(w,h);
     hitMap=new Uint8Array(w*h);
     image.data.set(render(room,w,h,view,hitMap));
+    if(bounce && room.items[view.picked].kind==="water") {
+      const [u,v]=bounce.point, radius=(.018+time*.17)*Math.min(w,h);
+      const cx=u*w,cy=v*h,fade=Math.max(0,1-time/.74);
+      for(let y=Math.max(0,Math.floor(cy-radius*.50-2));y<Math.min(h,cy+radius*.5+2);y++) {
+        for(let x=Math.max(0,Math.floor(cx-radius-2));x<Math.min(w,cx+radius+2);x++) {
+          const pixel=y*w+x;
+          if(hitMap[pixel]!==0) continue;
+          const d=Math.hypot(x-cx,(y-cy)*2);
+          if(Math.min(Math.abs(d-radius),Math.abs(d-radius*.65))>1.9) continue;
+          for(let c=0;c<3;c++) image.data[4*pixel+c]+=(108+c*30-image.data[4*pixel+c])*fade*.8;
+        }
+      }
+    }
+    if(bounce && ["key","keyboard"].includes(room.items[view.picked].kind)) {
+      const glow=Math.max(0,1-time/.65)*.82;
+      for(let i=0;i<hitMap.length;i++) if(view.affected[hitMap[i]]) {
+        for(let c=0;c<3;c++) image.data[4*i+c]+=(255-c*18-image.data[4*i+c])*glow;
+      }
+    }
     ctx.putImageData(image,0,0);
     viewport.classList.add("ready");
     document.getElementById("room-controls").hidden=false;
@@ -404,12 +604,12 @@
   });
   function end(e) {
     if(!drag || drag.id!==e.pointerId) return;
-    if(!drag.moved && e.type==="pointerup" && hitMap && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if(!drag.moved && e.type==="pointerup" && hitMap) {
       const rect=viewport.getBoundingClientRect();
       const px=Math.floor((e.clientX-rect.left)*canvas.width/rect.width);
       const py=Math.floor((e.clientY-rect.top)*canvas.height/rect.height);
-      const picked=hitMap[py*canvas.width+px];
-      if(picked) {view.picked=picked; bounce={start:performance.now()};}
+      if(px>=0 && px<canvas.width && py>=0 && py<canvas.height)
+        interact(hitMap[py*canvas.width+px],[px/canvas.width,py/canvas.height]);
     }
     drag=null; schedule();
   }
