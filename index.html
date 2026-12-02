@@ -80,7 +80,19 @@
   <link rel="stylesheet" href="./extras.css">
   <script defer src="./wall-textures.js?v=album"></script>
   <script defer src="./extras.js?v=localmusic"></script>
-  <script defer src="./room.js?v=album"></script>
+  <script defer src="./graphics.js"></script>
+  <script defer src="./room.js?v=studio1"></script>
+  <style>
+    body{width:min(76rem,calc(100% - 2rem))}
+    body>header{padding:.9rem 0}.introduction{margin:0}.introduction h2{font-size:clamp(1.5rem,3vw,2.3rem);margin:0}
+    main{padding:1.15rem 0}.zones{display:flex;gap:.35rem;flex-wrap:wrap;margin:.75rem 0}
+    .zones button{min-height:46px;padding:0 1.1rem;border-radius:2rem;background:#eeeee7}
+    .zones [aria-pressed=true]{background:#39483f;color:white}
+    .viewport{height:clamp(24rem,62vh,42rem)}.controls button{min-width:48px;min-height:48px}
+    @media(max-width:680px){body{width:calc(100% - 1rem)}.viewport{height:clamp(21rem,56svh,35rem)}
+      .zones{display:grid;grid-template-columns:repeat(4,1fr)}.zones button{padding:0 .3rem}
+      figcaption{gap:.3rem}.hint{width:100%}.controls{gap:0}.controls button{min-width:44px;padding:0 .42rem}}
+  </style>
 </head>
 <body>
   <header>
@@ -91,7 +103,7 @@
     <section aria-labelledby="room-title">
       <div class="introduction">
         <h2 id="room-title">我的房间小岛</h2>
-        <p>嗨，朋友！很高兴你找到这里。</p>
+        <nav class="zones" aria-label="房间视角"><button data-zone="all">全景</button><button data-zone="desk">电脑桌</button><button data-zone="gallery">展品墙</button><button data-zone="bed">床边</button></nav>
       </div>
       <figure>
         <div class="viewport">

@@ -12,6 +12,7 @@
   const backdrop = [229, 246, 239];
   // Each placed object owns its touch target, including repeated flowers and stones.
   const experiences = {
+    bookcase:["转角书架","书架上排着彩色书脊。"],
     grip:["DIY 砂纸","最好的礼物"],album:["墙上相框","翻看照片和贴纸"],speaker:["音响","打开播放器"],
     water:["海水","水面漾开一圈涟漪。"], island:["草地和沙岸","小岛轻轻浮了一下。"],
     stone:["踏脚石","踏脚石跳了一下。"],bush:["灌木","叶子晃了晃。"],
@@ -30,7 +31,7 @@
     tower:["电脑主机","电脑休眠了，屏幕熄灭。","电脑启动了，屏幕亮起。"],
     lamp:["蘑菇灯","灯亮了，桌面落下一圈暖光。","灯关上了。"],
     chair:["椅子","把椅子拉出来了。","把椅子推回桌边了。"],
-    rug:["小花地毯","地毯的花瓣换成了樱花粉。","地毯恢复了奶油色。"]
+    rug:["织边地毯","地毯换成了樱花粉。","地毯恢复了奶油色。"]
   };
 
   function buildRoom() {
@@ -329,14 +330,28 @@
 
     // A woven, pale rug anchors the otherwise clear floor.
     item("rug");
-    // A daisy-shaped tufted rug, with a custard centre.
-    for(let i=0;i<8;i++) {
-      const a=i*Math.PI/4;
-      puff([.24+.70*Math.cos(a),.047,.91+.55*Math.sin(a)],[.94,.075,.80],"ffefd3");
-    }
-    puff([.24,.061,.91],[1.33,.09,1.02],"fff0d9");
-    puff([.24,.101,.91],[.81,.075,.67],"f0c66f");
+    for(const [inset,y,color] of [[0,.033,"d3bca4"],[.035,.048,"fcf1dd"],[.10,.057,"8d9c92"],[.13,.066,"f6ead4"]])
+      box([.68,y,.86],[3.10-2*inset,.016,1.86-2*inset],color,{radius:.007,step:.19});
 
+    item("bookcase");
+    for(const x of [-1.61,-.65])timber([x,1.20,-2.45],[.075,2.40,.45],"ba966f");
+    for(const y of [.12,.68,1.24,1.80,2.36])timber([-1.13,y,-2.45],[1.03,.07,.45],"d7b791");
+    const spines=["9ba99c","ac8190","dbca9e","809bad","cb957d"];
+    for(let row=0;row<4;row++)for(let col=0;col<6;col++){
+      const x=-1.51+col*.137,y=.16+row*.56,h=.29+.11*Math.abs(Math.sin(row+col*2));
+      box([x,y+h/2,-2.40],[.105,h,.29],spines[(col+row)%5],{radius:.009});
+      box([x,y+.07,-2.249],[.074,.016,.008],"e2d9c1");
+    }
+    // Move the display to the left wall and set the large window behind the desk.
+    for(const surface of surfaces){
+      const kind=items[surface.group].kind;
+      if(!["window","shelf","doll","album","grip"].includes(kind))continue;
+      for(const vertex of surface.vertices){
+        const [x,y,z]=vertex.pos,[nx,ny,nz]=vertex.n;
+        if(kind==="window"){vertex.pos=[1.48-(z-.22)*1.53,y+.12,-2.65+(x+3.44)];vertex.n=[-nz,ny,nx];}
+        else {vertex.pos=[-3.49+(z+2.7),y,-x+(kind==="album"?3.35:-.72)];vertex.n=[nz,ny,-nx];}
+      }
+    }
     // Bake soft directional light and contact shade into the vertex colours.
     const direction=unit([-.51,1,.62]);
     const shadowRays=[[-.42,1,.40],[-.64,1,.62],[-.49,1,.81],[-.24,1,.68]];
@@ -385,6 +400,7 @@
 
   // Rebuild the pose from the resting model so independent switches compose and reverse exactly.
   function setAppearance(scene,state) {
+    scene.colorVersion=(scene.colorVersion||0)+1;
     const {pos,color,restPos,restColor,groups,parts,items}=scene;
     const on=kind=>state[items.findIndex(item=>item.kind===kind)];
     const dusk=on("window"),warm=on("lamp"),sleep=on("tower"),stars=on("monitor"),cursor=on("mouse");
@@ -456,10 +472,16 @@
       projected[i]=u; projected[i+1]=v; projected[i+2]=x*depth[0]+y*depth[1]+z*depth[2];
       left=Math.min(left,u); rightEdge=Math.max(rightEdge,u); top=Math.max(top,v); bottom=Math.min(bottom,v);
     }
-    const scale=Math.min(.94*w/(rightEdge-left),.93*h/(top-bottom))*view.zoom;
+    let scale=Math.min(.94*w/(rightEdge-left),.93*h/(top-bottom))*view.zoom;
+    let cx=(left+rightEdge)/2,cy=(top+bottom)/2;
+    if(view.focus){
+      const [x,y,z,width,height]=view.focus;
+      cx=x*right[0]+z*right[2];cy=x*up[0]+y*up[1]+z*up[2];
+      scale=Math.min(w/width,h/height)*view.zoom;
+    }
     for(let i=0;i<pos.length;i+=3) {
-      projected[i]=(projected[i]-(left+rightEdge)/2)*scale+w/2;
-      projected[i+1]=h/2-(projected[i+1]-(top+bottom)/2)*scale;
+      projected[i]=(projected[i]-cx)*scale+w/2;
+      projected[i+1]=h/2-(projected[i+1]-cy)*scale;
     }
     return projected;
   }
@@ -503,6 +525,17 @@
   const ctx=canvas.getContext("2d",{alpha:false});
   if(!ctx) return;
   const room=buildRoom(), view={...initial};
+  const zones={desk:{yaw:.22,pitch:.27,focus:[1.55,1.31,-1.91,3.39,3.12]},
+    gallery:{yaw:1.32,pitch:.15,focus:[-3.28,1.83,.75,3.65,2.65]},
+    bed:{yaw:.75,pitch:.49,focus:[-2.1,.85,.55,3.65,3.25]},
+    all:{yaw:.49,pitch:.35,focus:[0,1,-.42,8.3,5.85]}};
+  function selectZone(key){
+    Object.assign(view,zones[key],{zoom:1,squish:0});
+    document.querySelectorAll("[data-zone]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.zone===key)));
+  }
+  document.querySelectorAll("[data-zone]").forEach(b=>b.onclick=()=>{bounce=null;selectZone(b.dataset.zone);schedule();});
+  selectZone(window.innerWidth<=680?"desk":"all");
+  const gpu=globalThis.roomGraphics?.(viewport,room);
   const inspect=globalThis.createCeramicInspector(render,ceramic,held=>{
     if(held) view.held=room.items.findIndex(object=>object.kind==="doll");
     else delete view.held;
@@ -589,8 +622,14 @@
       if(time>.73) { bounce=null; view.squish=0; }
     }
     const moving=drag||bounce;
-    const ratio=Math.min(window.devicePixelRatio||1.25,moving ? 1 : 2,(moving ? 720 : 1430)/rect.width);
+    const accelerated=gpu&&!bounce&&view.held===undefined&&gpu.available();
+    const ratio=Math.min(window.devicePixelRatio||1.25,accelerated?2.5:moving?1:2,(accelerated?2000:moving?720:1430)/rect.width);
     const w=Math.round(rect.width*ratio),h=Math.round(rect.height*ratio);
+    if(gpu)gpu.layer.hidden=!accelerated;
+    if(accelerated){
+      gpu.draw(project(room,w,h,view),w,h);hitMap=null;
+      viewport.classList.add("ready");document.getElementById("room-controls").hidden=false;return;
+    }
     if(canvas.width!==w || canvas.height!==h) { canvas.width=w; canvas.height=h; }
     const image=ctx.createImageData(w,h);
     hitMap=new Uint8Array(w*h);
@@ -623,15 +662,27 @@
   function adjust(yaw,pitch,zoom) {
     view.yaw=clamp(view.yaw+yaw,.06,1.44);
     view.pitch=clamp(view.pitch+pitch,.25,.95);
-    view.zoom=clamp(view.zoom+zoom,.88,1.38);
+    view.zoom=clamp(view.zoom+zoom,.7,2.4);
     schedule();
   }
+  let pinch=null;
   canvas.addEventListener("pointerdown",e=>{
-    if(drag || e.button!==0) return;
+    if(e.button!==0)return;
+    if(drag){
+      if(pinch||drag.id===e.pointerId)return;
+      drag.moved=true;canvas.setPointerCapture(e.pointerId);
+      pinch={id:e.pointerId,x:e.clientX,y:e.clientY,zoom:view.zoom,start:Math.max(1,Math.hypot(e.clientX-drag.x,e.clientY-drag.y))};
+      return;
+    }
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener("pointermove",e=>{
+    if(pinch&&drag){
+      const p=e.pointerId===pinch.id?pinch:e.pointerId===drag.id?drag:null;
+      if(!p)return;p.x=e.clientX;p.y=e.clientY;
+      view.zoom=clamp(pinch.zoom*Math.hypot(pinch.x-drag.x,pinch.y-drag.y)/pinch.start,.7,2.4);schedule();return;
+    }
     if(!drag || e.pointerId!==drag.id) return;
     if(!drag.moved && Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<4) return;
     drag.moved=true;
@@ -639,19 +690,21 @@
     drag.x=e.clientX; drag.y=e.clientY;
   });
   function end(e) {
+    if(pinch&&(e.pointerId===pinch.id||e.pointerId===drag?.id)){drag=null;pinch=null;schedule();return;}
     if(!drag || drag.id!==e.pointerId) return;
-    if(!drag.moved && e.type==="pointerup" && hitMap) {
+    if(!drag.moved && e.type==="pointerup") {
       const rect=viewport.getBoundingClientRect();
-      const px=Math.floor((e.clientX-rect.left)*canvas.width/rect.width);
-      const py=Math.floor((e.clientY-rect.top)*canvas.height/rect.height);
-      if(px>=0 && px<canvas.width && py>=0 && py<canvas.height)
-        interact(hitMap[py*canvas.width+px],[px/canvas.width,py/canvas.height]);
+      const w=hitMap?canvas.width:Math.round(rect.width),h=hitMap?canvas.height:Math.round(rect.height);
+      const map=hitMap||new Uint8Array(w*h);
+      if(!hitMap)render(room,w,h,view,map);
+      const px=Math.floor((e.clientX-rect.left)*w/rect.width),py=Math.floor((e.clientY-rect.top)*h/rect.height);
+      if(px>=0 && px<w && py>=0 && py<h)interact(map[py*w+px],[px/w,py/h]);
     }
     drag=null; schedule();
   }
   for(const event of ["pointerup","pointercancel","lostpointercapture"]) canvas.addEventListener(event,end);
   const actions={left:()=>adjust(-.18,0,0),right:()=>adjust(.18,0,0),in:()=>adjust(0,0,.1),out:()=>adjust(0,0,-.1),
-    reset:()=>{bounce=null;Object.assign(view,initial,{squish:0});schedule();}};
+    reset:()=>{bounce=null;selectZone("all");schedule();}};
   document.getElementById("room-controls").addEventListener("click",e=>{
     const button=e.target.closest("button");
     if(button && actions[button.dataset.action]) actions[button.dataset.action]();
