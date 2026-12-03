@@ -20,12 +20,13 @@
     const api=globalThis.HaokoBoard,model=room.boardModel,rest=api.rest;
     const subject={yaw:.22,pitch:.25,focus:[rest.x,.74,rest.z,2.16,2.12]};
     const wide={yaw:.50,pitch:.63,focus:[.73,.35,.52,5.72,4.12]};
-    const grounded={x:.16,y:.23,z:-.50,tilt:0,roll:0,yaw:.08,spin:0};
-    const rim={x:.76,y:.23,z:-.07,tilt:0,roll:0,yaw:0,spin:0};
+    const grounded={x:.16,y:.164,z:-.50,tilt:0,roll:0,yaw:.08,spin:0};
+    const rim={...grounded,x:.76,z:-.07,yaw:0};
     const $=id=>document.getElementById(id),dialog=$("board-inspect"),canvas=$("board-view");
     let active=false,anim=null,inspectRAF=0,pointer=null,spin=0,velocity=0,yaw=.25,pitch=.40,last=0;
     const mesh={pos:new Float32Array(model.local.length),idx:new Uint32Array(model.idx),
-      color:new Uint8Array(model.rgb.length),groups:new Uint8Array(model.local.length/3),sky:[242,237,227],printUV:model.printUV,prints:[null,null,null,model.texture]};
+      color:new Uint8Array(model.rgb.length),groups:new Uint8Array(model.local.length/3),sky:[242,237,227],printUV:model.printUV,prints:room.prints};
+    model.artReady?.then(()=>{if(dialog.open)requestInspect();}).catch(console.error);
     const ctx=canvas.getContext("2d");
     function inspection(t){
       inspectRAF=0;if(!dialog.open)return;
@@ -38,7 +39,11 @@
         const light=.78+.24*Math.max(0,model.norm[i]*Math.sin(yaw-.42)*Math.cos(pitch)+model.norm[i+1]*Math.sin(pitch+.4)+model.norm[i+2]*Math.cos(yaw-.42)*Math.cos(pitch));
         for(let c=0;c<3;c++)mesh.color[i+c]=Math.min(255,model.rgb[i+c]*light);
       }
-      const img=ctx.createImageData(w,h);img.data.set(render(mesh,w,h,{yaw,pitch,zoom:1,focus:[0,0,0,1.75,.85]}));ctx.putImageData(img,0,0);
+      const across=1.46*Math.abs(Math.cos(yaw))+.51*Math.abs(Math.sin(yaw));
+      const upright=(1.46*Math.abs(Math.sin(yaw))+.51*Math.abs(Math.cos(yaw)))*Math.abs(Math.sin(pitch))+.39*Math.abs(Math.cos(pitch));
+      const focus=[0,-.035,0,across+.16,upright+.16];
+      mesh.printBrightness=1;
+      const img=ctx.createImageData(w,h);img.data.set(render(mesh,w,h,{yaw,pitch,zoom:1,focus}));ctx.putImageData(img,0,0);
       if(Math.abs(velocity)>.18)requestInspect();
     }
     function requestInspect(){if(!inspectRAF&&dialog.open)inspectRAF=requestAnimationFrame(inspection);}
@@ -52,7 +57,7 @@
     };
     canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(e.pointerId===pointer?.id){pointer=null;requestInspect();}};
     canvas.onkeydown=e=>{const delta={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,.2],ArrowDown:[0,-.2]}[e.key];if(delta){e.preventDefault();yaw+=delta[0];pitch+=delta[1];requestInspect();}};
-    $("board-flipview").onclick=()=>{pitch+=Math.PI;requestInspect();};
+    $("board-flipview").onclick=()=>{yaw+=Math.PI;pitch=-pitch;requestInspect();};
     $("board-return").onclick=()=>dialog.close();
     dialog.addEventListener("close",()=>{cancelAnimationFrame(inspectRAF);inspectRAF=0;pointer=null;velocity=0;last=0;});
     if(typeof ResizeObserver==="function")new ResizeObserver(requestInspect).observe(canvas);
@@ -66,7 +71,7 @@
     $("board-actions").onclick=e=>{
       const action=e.target.closest("[data-board]")?.dataset.board;if(!action)return;
       cancel();camera(action==="ride"?wide:subject);
-      if(action==="inspect"){yaw=.2;pitch=.55;spin=velocity=0;dialog.showModal();canvas.focus();requestInspect();}
+      if(action==="inspect"){yaw=-Math.PI/2;pitch=1.20;spin=velocity=0;dialog.showModal();canvas.focus();requestInspect();}
       else if(action==="run")globalThis.openRoomExtra("skateboard");
       else {anim={kind:action,start:performance.now(),popped:false,landed:false};schedule();}
     };

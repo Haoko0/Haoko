@@ -455,7 +455,7 @@
     }
     for(const object of items) object.center=object.min.map((v,k)=>(v+object.max[k])/2);
     const pos=new Float32Array(vertices),color=new Uint8Array(colors);
-    return {normals:new Float32Array(normals),albedo:new Uint8Array(albedo),pos,color,boardModel,boardOffset:groups.indexOf(boardId)*3,printUV:new Float32Array(printUV),prints:[null,null,null,boardModel.texture],restPos:pos.slice(),restColor:color.slice(),parts:new Uint8Array(parts),
+    return {normals:new Float32Array(normals),albedo:new Uint8Array(albedo),pos,color,boardModel,boardOffset:groups.indexOf(boardId)*3,printUV:new Float32Array(printUV),prints:[null,null,null,null],restPos:pos.slice(),restColor:color.slice(),parts:new Uint8Array(parts),
       idx:new Uint32Array(indices),groups:new Uint8Array(groups),items,sky:backdrop};
   }
 
@@ -579,7 +579,7 @@
             const v=clamp(uv[a+1]+s*(uv[b+1]-uv[a+1])+q*(uv[c+1]-uv[a+1]),0,1)*(tex.height-1);
             const ix=Math.floor(u),iy=Math.floor(v),fx=u-ix,fy=v-iy,tl=4*(iy*tex.width+ix);
             const tr=tl+(ix+1<tex.width?4:0),row=iy+1<tex.height?4*tex.width:0;
-            for(let ch=0;ch<3;ch++)pixels[k*4+ch]=((1-fy)*((1-fx)*tex.data[tl+ch]+fx*tex.data[tr+ch])+fy*((1-fx)*tex.data[tl+row+ch]+fx*tex.data[tr+row+ch]))*(sky===backdrop?1:.78);
+            for(let ch=0;ch<3;ch++)pixels[k*4+ch]=((1-fy)*((1-fx)*tex.data[tl+ch]+fx*tex.data[tr+ch])+fy*((1-fx)*tex.data[tl+row+ch]+fx*tex.data[tr+row+ch]))*(scene.printBrightness??(sky===backdrop?1:.78));
             continue;
           }
           for(let ch=0;ch<3;ch++) pixels[k*4+ch]=colors[a+ch]+s*(colors[b+ch]-colors[a+ch])+q*(colors[c+ch]-colors[a+ch]);
@@ -603,6 +603,7 @@
       room.prints[i+1]=paint.getImageData(0,0,sheet.width,sheet.height);schedule();
     };img.src="./"+file;
   });
+  room.boardModel.artReady?.then(pixels=>{room.prints[3]=pixels;schedule();}).catch(console.error);
   const zones={desk:{yaw:.22,pitch:.27,focus:[1.55,1.31,-1.91,3.39,3.12]},
     gallery:{yaw:1.32,pitch:.15,focus:[-3.28,1.83,.75,3.65,2.65]},
     bed:{yaw:.75,pitch:.49,focus:[-2.1,.85,.55,3.65,3.25]},
