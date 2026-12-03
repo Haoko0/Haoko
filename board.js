@@ -3,11 +3,11 @@
   const TAU=Math.PI*2;
   function ink(u,v){
     const diagonal=u+.28*v;
-    if(Math.hypot((u-.245)*3.4,v-.5)<.28)return [239,177,109];
-    if(u<.48&&Math.abs(v-(.77+.08*Math.sin(13*u)))<.017)return [156,214,193];
-    if(Math.abs(diagonal-.55)<.019||Math.abs(diagonal-.80)<.013)return [247,224,167];
-    if(diagonal>.55&&diagonal<.8)return [226,104,80];
-    return Math.sin(10*u+5*v)>0?[43,119,125]:[24,72,86];
+    if(Math.hypot((u-.245)*3.4,v-.5)<.28)return [197,241,53];
+    if(u<.48&&Math.abs(v-(.77+.08*Math.sin(13*u)))<.017)return [236,232,225];
+    if(Math.abs(diagonal-.55)<.019||Math.abs(diagonal-.80)<.013)return [236,232,225];
+    if(diagonal>.55&&diagonal<.8)return [43,89,255];
+    return Math.sin(10*u+5*v)>0?[37,40,48]:[59,61,65];
   }
   function create(){
     const root=new T.Group(), wheels=[];
@@ -29,7 +29,13 @@
       const z=(v-.5)*.40*Math.sqrt(Math.max(.012,1-t*t));
       return [x,.016+Math.pow(t,1.7)*.115+.022*(z/.2)**2-(top?0:.043),z];
     }
-    grid(80,14,(u,v)=>{const grit=32+12*(.5+.5*Math.sin(441*u+171*v)*Math.cos(264*v-41*u));return [point(u,v,true),[grit,grit+2,grit+4]];});
+    grid(80,14,(u,v)=>{
+      const grit=32+12*(.5+.5*Math.sin(441*u+171*v)*Math.cos(264*v-41*u));
+      const slash=u+.12*v;
+      const pigment=slash>.66&&slash<.72?[43,89,255]:
+        slash>.75&&slash<.78?[197,241,53]:[grit,grit+2,grit+4];
+      return [point(u,v,true),pigment];
+    });
     const bottomStart=indices.length;
     grid(80,24,(u,v)=>[point(u,v,false),ink(u,v)],true);
     const bottomEnd=indices.length;
@@ -50,7 +56,7 @@
       cyl(x,-.13,0,.035,.43,0xb8c7cb);
       for(const sign of [-1,1]){
         const z=sign*.196,pivot=[x,-.13,z];wheels.push(pivot);
-        const wheel=cyl(x,-.13,z,.086,.086,0xe6cfa3);wheel.userData.wheel=wheels.length-1;
+        const wheel=cyl(x,-.13,z,.086,.086,0xece8e1);wheel.userData.wheel=wheels.length-1;
         cyl(x,-.13,z+sign*.046,.035,.015,0x717e81);
         for(let j=0;j<3;j++){
           const a=TAU*j/3;const marker=cyl(x+.054*Math.cos(a),-.13+.054*Math.sin(a),z+sign*.044,.012,.006,0x448888);

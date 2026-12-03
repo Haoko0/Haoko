@@ -13,7 +13,7 @@ globalThis.makeTwilightRoom = function(viewport, room) {
   const probe=new T.PMREMGenerator(renderer), studio=new A.RoomEnvironment(renderer);
   const env=probe.fromScene(studio,.045);
   world.environment=env.texture; studio.dispose(); probe.dispose();
-  const ambient=new T.HemisphereLight(0xb7bfff,0xa37a66,1.20);
+  const ambient=new T.HemisphereLight(0xe6ebff,0xbeb5a3,1.5);
   const moon=new T.DirectionalLight(0xc7d9ff,2.35);
   moon.position.set(6.1,5,-8); moon.target.position.set(-1.9,.1,.8);
   moon.castShadow=true;
@@ -59,9 +59,35 @@ globalThis.makeTwilightRoom = function(viewport, room) {
       for(let i=0;i<6500;i++){g.fillStyle=random()>.5?"#ffffff06":"#24172b08";g.fillRect(random()*w,random()*h,1,1);}
     });
   }
-  const night=horizon(["#242947","#39375b","#71617b","#bd918c"],100);
+  const night=horizon(["#353943","#525965","#898d91","#b3afa8"],34);
   const day=horizon(["#818dac","#a9afbf","#e8bb9b"],0);
-  const pane=horizon(["#26254e","#4e4c82","#af819f","#f0b29c"],75);
+  const pane=horizon(["#333c56","#626c84","#9a9da7","#c5b5a5"],32);
+  function tuftedCheck(dark){
+    return texture(640,384,(g,w,h)=>{
+      g.fillStyle="#ece8e1";g.fillRect(0,0,w,h);g.fillStyle=dark;
+      for(let y=0;y<6;y++)for(let x=0;x<10;x++)
+        if((x+y)%2===0)g.fillRect(x*64,y*64,64,64);
+      for(let i=0;i<36000;i++){
+        g.fillStyle=random()>.52?"#fffaef22":"#2324291c";
+        g.fillRect(random()*w,random()*h,1.0,1+random()*2);
+      }
+    });
+  }
+  const charcoalCheck=tuftedCheck("#292b30"),blueCheck=tuftedCheck("#2b59ff");
+  const peg=texture(64,64,(g,w,h)=>{
+    g.fillStyle="#d4d3cf";g.fillRect(0,0,w,h);
+    for(const [offset,color] of [[2,"#eeece4"],[0,"#34363b"]]){
+      g.fillStyle=color;g.beginPath();g.arc(32,32+offset,7,0,Math.PI*2);g.fill();
+    }
+  },true);
+  const twill=texture(128,256,(g,w,h)=>{
+    g.fillStyle="#fff";g.fillRect(0,0,w,h);
+    for(const y of [176,190]){g.fillStyle="#566479";g.fillRect(0,y,w,3);}
+  },true);
+  const cement=texture(128,128,(g,w,h)=>{
+    g.fillStyle="#f4f3ef";g.fillRect(0,0,w,h);
+    for(let i=0;i<4200;i++){g.fillStyle=random()>.5?"#fff8":"#514e4a15";g.fillRect(random()*w,random()*h,1,1);}
+  },true);
   const linear=Array.from({length:256},(_,v)=>T.ColorManagement.toWorkingColorSpace(new T.Color(v/255,0,0),T.SRGBColorSpace).r);
   const pos=new T.BufferAttribute(room.pos.slice(),3),norm=new T.BufferAttribute(room.normals.slice(),3);
   const tint=new T.BufferAttribute(new Float32Array(room.pos.length),3);
@@ -69,11 +95,15 @@ globalThis.makeTwilightRoom = function(viewport, room) {
   const batches=new Map(), prints=[], materials=new Map();
   function material(key){
     if(materials.has(key))return materials.get(key);
-    const opts={vertexColors:true,roughness:.68,envMapIntensity:.23};
-    if(key==="wood")Object.assign(opts,{map:wood,roughness:.45,bumpMap:wood,bumpScale:.0015});
-    if(key==="cloth")Object.assign(opts,{map:weave,roughness:.95,bumpMap:weave,bumpScale:.002});
-    if(key==="ceramic"||key==="sky")Object.assign(opts,{clearcoat:.8,clearcoatRoughness:.17,roughness:.28,envMapIntensity:.48});
-    if(key==="metal")Object.assign(opts,{metalness:.85,roughness:.29,envMapIntensity:.9});
+    const opts={vertexColors:true,roughness:.80,envMapIntensity:.24};
+    if(key==="wood")Object.assign(opts,{map:wood,roughness:.82,bumpMap:wood,bumpScale:.0015});
+    if(key==="cloth")Object.assign(opts,{map:weave,roughness:.88,bumpMap:weave,bumpScale:.002});
+    if(key==="cement")Object.assign(opts,{map:cement,roughness:.86,bumpMap:cement,bumpScale:.002});
+    if(key==="pile")Object.assign(opts,{map:charcoalCheck,roughness:.88,bumpMap:weave,bumpScale:.002});
+    if(key==="duvet")Object.assign(opts,{map:twill,roughness:.86});
+    if(key==="peg")Object.assign(opts,{map:peg,bumpMap:peg,bumpScale:.002});
+    if(["ceramic","screen","wheel"].includes(key))Object.assign(opts,{clearcoat:.8,clearcoatRoughness:.19,roughness:.36,envMapIntensity:.48});
+    if(key==="metal")Object.assign(opts,{metalness:.52,roughness:.75,envMapIntensity:.5});
     const m=new T.MeshPhysicalMaterial(opts);
     if(key==="sky"){m.map=pane;m.emissiveMap=pane;m.emissive.setScalar(.48);}
     materials.set(key,m);return m;
@@ -86,14 +116,22 @@ globalThis.makeTwilightRoom = function(viewport, room) {
     else if(p===6)key="sky";
     else if(p===3)key="screen";
     else if(p===5)key="shade";
-    else if(p===8||k==="doll")key="ceramic";
+    else if(k==="doll")key="ceramic";
+    else if(k==="skateboard"&&room.boardModel.wheelIds[i-room.boardOffset/3]>=0)key="wheel";
+    else if(p===10)key="peg";
+    else if(p===11)key="pile";
+    else if(p===12)key="duvet";
+    else if(k==="wall")key="cement";
     else if(p===9)key="metal";
     else if(["quilt","pillow","bear","rug","mat"].includes(k))key="cloth";
-    else if(["floor","desk","wardrobe","shelf","window"].includes(k))key="wood";
+    else if(k==="floor"||k==="window")key="wood";
     keys.push(key);
     const [x,y,z]=room.pos.subarray(j,j+3),ny=Math.abs(room.normals[j+1]),nx=Math.abs(room.normals[j]);
     if(art)uv.setXY(i,room.printUV[j],room.printUV[j+1]);
     else if(key==="sky")uv.setXY(i,(x+.09)/3.15,(y-1.31)/1.44);
+    else if(key==="peg")uv.setXY(i,z*11,y*11);
+    else if(key==="pile")uv.setXY(i,(x-.68)/3.04+.5,(z-.86)/1.80+.5);
+    else if(key==="duvet")uv.setXY(i,x,(z-.999)/2.32+.5);
     else {const f=key==="cloth"?4:.95;uv.setXY(i,(ny>.55||nx<.6?x:z)*f,(ny>.55?z:y)*f);}
   }
   const v1=new T.Vector3(),v2=new T.Vector3(),v3=new T.Vector3();
@@ -138,17 +176,18 @@ globalThis.makeTwilightRoom = function(viewport, room) {
       const j=i*3,key=keys[i];
       for(let k=0;k<3;k++){
         const delta=room.color[j+k]-room.restColor[j+k];
-        const value=key.startsWith("print")||key==="sky"?255:key==="screen"?room.color[j+k]:
+        const value=key.startsWith("print")||key==="sky"||key==="pile"?255:key==="shade"?room.albedo[j+k]:key==="screen"?room.color[j+k]:
           Math.round(Math.max(0,Math.min(255,room.albedo[j+k]+delta*.68)));
         tint.array[j+k]=linear[value];
       }
     }
     tint.needsUpdate=true;
     world.background=st.dusk?night:day;
-    ambient.intensity=st.dusk?1.12:1.65;moon.color.setHex(st.dusk?0xbacaff:0xffdfbf);
-    lamp.intensity=st.warm?4.4:0;monitor.intensity=st.sleep?0:.95;
-    materials.get("shade").emissive.setRGB(...(st.warm?[2.6,.91,.19]:[0,0,0]));
-    materials.get("screen").emissive.setRGB(...(st.sleep?[0,0,0]:[.89,.34,.085]));
+    materials.get("pile").map=st.blueRug?blueCheck:charcoalCheck;
+    ambient.intensity=st.dusk?1.46:1.75;moon.color.setHex(st.dusk?0xc4d7ff:0xffdfbf);
+    lamp.intensity=st.warm?2.35:0;monitor.intensity=st.sleep?0:.42;
+    materials.get("shade").emissive.setRGB(...(st.warm?[.84,.102,.018]:[0,0,0]));
+    materials.get("screen").emissive.setRGB(...(st.sleep?[0,0,0]:[.27,.14,.068]));
   }
   function draw(view,w,h,bounce,time){
     if(lastW!==w||lastH!==h){

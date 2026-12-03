@@ -18,21 +18,21 @@
     water:["海水","水面漾开一圈涟漪。"], island:["草地和沙岸","小岛轻轻浮了一下。"],
     stone:["踏脚石","踏脚石跳了一下。"],bush:["灌木","叶子晃了晃。"],
     tree:["果树","树枝和果子一起摇了摇。"], fruit:["果子","果子变成了蜜桃色。","果子恢复了杏色。"],
-    flower:["小花","小花向你点了点头。"],floor:["木地板","木地板变成了蜂蜜色。","木地板恢复了原木色。"],
-    wall:["墙面","换上了淡紫色。","换回了原来的暖色。"],
+    flower:["小花","小花向你点了点头。"],floor:["木地板","木地板换成了烟熏胡桃色。","木地板换回了深胡桃色。"],
+    wall:["墙面","换上了冷灰色。","换回了深岩灰。"],
     window:["窗户","窗外天色暗了，房间进入傍晚。","阳光又照进房间了。"],
     wardrobe:["衣柜","打开柜门，里面是叠好的衣服。","两扇小门合上了。"],
     bed:["床架和床垫","床垫轻轻颠了一下。"],quilt:["蓝白条纹被","被面鼓起一个小波浪。"],
     pillow:["枕头","枕头被按扁，又鼓起来了。"],bear:["小熊抱枕","小熊歪头和你打招呼。"],
     shelf:["展示搁板","搁板上放着一起画的陶瓷娃娃。"],doll:["陶瓷娃娃","拿起来看看。"],desk:["书桌","桌面轻轻晃了晃。"],
-    mat:["桌垫","桌垫换成了蜜桃色。","桌垫换回了薄荷色。"],
+    mat:["桌垫","桌垫换成了蓝灰色。","桌垫换回了石墨色。"],
     monitor:["显示器","屏幕切到了像素星空。","屏幕切回了落日山景。"],
     keyboard:["键盘","键帽一起亮了一下。"],key:["键帽","按下了这个键。"],
     mouse:["鼠标","鼠标切换了屏幕上的指针位置。"],
     tower:["电脑主机","电脑休眠了，屏幕熄灭。","电脑启动了，屏幕亮起。"],
     lamp:["蘑菇灯","灯亮了，桌面落下一圈暖光。","灯关上了。"],
     chair:["椅子","把椅子拉出来了。","把椅子推回桌边了。"],
-    rug:["织边地毯","地毯换成了樱花粉。","地毯恢复了奶油色。"]
+    rug:["织边地毯","地毯换成了克莱因蓝棋盘格。","地毯换回了黑白棋盘格。"]
   };
 
   function buildRoom() {
@@ -111,7 +111,7 @@
       }
       surfaces.push({id:surfaces.length,vertices,indices,group,part});
     }
-    const oak="dba17e", paleOak="e9be91", walnut="bd896d", linen="fff2dd";
+    const oak="565654", paleOak="e9be91", walnut="bd896d", linen="ece8e1";
     function timber(center,size,color,options={}) {
       box(center,size,color,{radius:.012,...options});
     }
@@ -119,9 +119,9 @@
     function island() {
       const vertices=[],indices=[],count=80;
       const rings=[
-        [.025,-.82,"dac3a0"],[.89,-.82,"e4c193"],[.982,-.72,"ecc99a"],
-        [1,-.61,"f8dcb0"],[.991,-.54,"f6dcad"],[.966,-.49,"dcce93"],
-        [.955,-.405,"aaca9b"],[.938,-.311,"b8d8a4"],[.88,-.29,"c6dfa9"],[.015,-.29,"c6dfa9"]
+        [.025,-.82,"4e5052"],[.89,-.82,"666764"],[.982,-.72,"898783"],
+        [1,-.61,"afaca4"],[.991,-.54,"b7b3aa"],[.966,-.49,"838981"],
+        [.955,-.405,"737c72"],[.938,-.311,"899284"],[.88,-.29,"99a08e"],[.015,-.29,"99a08e"]
       ];
       for(let j=0;j<rings.length;j++) for(let i=0;i<=count;i++) {
         const a=i*2*Math.PI/count,[scale,y,col]=rings[j];
@@ -178,9 +178,9 @@
       puff([x,-.79,z],[w,.018,.12],"c1dfd0");
     }
     // Cutaway walls, staggered oak boards, and warm white skirting.
-    item("floor"); box([0,-.18,0],[7.42,.36,5.83],"ddb29b",{radius:.165});
-    box([0,-.077,0],[7.31,.14,5.70],"efc396",{radius:.06});
-    const planks=["e1bfa2","e5c6aa","eacbb0","e3c0a1","e6c5a7"];
+    item("floor"); box([0,-.20,0],[7.48,.40,5.88],"35373c",{radius:.165});
+    box([0,-.077,0],[7.31,.14,5.70],"a8a39a",{radius:.06});
+    const planks=["2e2a27","39332f","413a34","35302d","38312c"];
     for(let row=0;row<15;row++) {
       let start=-3.6, index=0;
       while(start<3.599) {
@@ -191,11 +191,11 @@
       }
     }
     item("wall","展示墙"); for(const [x,y,w,h] of [[-1.865,1.46,3.63,2.92],[3.355,1.46,.65,2.92],[1.49,.67,3.10,1.34],[1.49,2.82,3.10,.20]])
-      box([x,y,-2.84],[w,h,.28],"dabdb6",{radius:.032});
-    box([0,-.28,0],[7.45,.22,5.86],"785549",{radius:.075});
-    box([0,.092,-2.684],[7.09,.18,.105],"e8bda3",{radius:.045});
-    item("wall","窗边的墙"); box([-3.61,1.46,0],[.21,2.92,5.72],"fae6b9",{step:.19,radius:.10});
-    box([-3.474,.092,0],[.12,.18,5.48],"edc89f",{radius:.05});
+      box([x,y,-2.84],[w,h,.39],"252830",{radius:.085});
+    box([0,-.28,0],[7.45,.22,5.86],"282a30",{radius:.075});
+    box([0,.092,-2.684],[7.09,.18,.105],"ece8e1",{radius:.045});
+    item("wall","窗边的墙"); box([-3.70,1.46,0],[.39,2.92,5.72],"252830",{step:.19,radius:.10});
+    box([-3.474,.092,0],[.12,.18,5.48],"ece8e1",{radius:.05});
 
     // Recessed window, blue daylight, timber mullions and a projecting sill.
     item("window"); part="sky"; box([-3.485,1.91,.22],[.10,1.44,2.06],"d4a884",{radius:.048});
@@ -207,16 +207,16 @@
       }
     });
     part="blind";
-    for(let i=0;i<8;i++) timber([-3.345,1.38+i*.151,.22],[.108,.026,1.89],"98674f",{radius:.011});
+    for(let i=0;i<8;i++) timber([-3.345,1.38+i*.151,.22],[.108,.026,1.89],"5c5754",{radius:.011});
     part="";
-    for(const z of [-.73,.22,1.17]) timber([-3.403,1.91,z],[.095,1.36,.069],"fff0d3",{radius:.032});
-    for(const y of [1.25,1.84,2.57]) timber([-3.399,y,.22],[.098,.075,1.99],"fff0d3",{radius:.035});
-    timber([-3.39,1.23,.22],[.32,.10,2.13],"e1af87",{radius:.048});
+    for(const z of [-.73,.22,1.17]) timber([-3.403,1.91,z],[.095,1.36,.069],"ece8e1",{radius:.032});
+    for(const y of [1.25,1.84,2.57]) timber([-3.399,y,.22],[.098,.075,1.99],"ece8e1",{radius:.035});
+    timber([-3.39,1.23,.22],[.32,.10,2.13],"99968e",{radius:.048});
 
     // Wardrobe at the back left, with two framed doors and dark brass pulls.
     item("wardrobe");
     for(const x of [-3.17,-2.05]) puff([x,.105,-1.88],[.27,.25,.26],"cf9b81");
-    timber([-2.61,1.22,-2.17],[1.71,2.23,.90],"d49f97",{shade:true,radius:.14});
+    timber([-2.61,1.22,-2.17],[1.73,2.23,.92],"454953",{shade:true,radius:.21});
     // Folded linens behind the hinged doors.
     box([-2.61,1.20,-1.705],[1.49,1.93,.046],"966f66");
     for(const y of [.53,1.16,1.79]) {
@@ -225,45 +225,39 @@
     }
     for(const x of [-3.017,-2.203]) {
       part=x < -2.61 ? "leftDoor" : "rightDoor";
-      timber([x,1.22,-1.70],[.789,2.01,.16],"eeb9b0",{radius:.075});
-      timber([x,1.22,-1.633],[.678,1.89,.09],"f1c4b8",{radius:.042});
-      puff([x < -2.61 ? -2.73:-2.49,1.17,-1.55],[.14,.14,.11],"fff0b9");
+      timber([x,1.22,-1.70],[.789,2.01,.16],"63656b",{radius:.075});
+      timber([x,1.22,-1.633],[.678,1.89,.09],"76777b",{radius:.042});
+      puff([x < -2.61 ? -2.73:-2.49,1.17,-1.55],[.14,.14,.11],"c5f135");
     }
     part="";
     // A shallow scalloped trim, like the edge of a biscuit tin.
-    for(let i=0;i<7;i++) puff([-3.27+i*.22,2.16,-1.635],[.26,.17,.11],"f7d2c4");
+    for(const x of [-3.06,-2.24]) timber([x,1.92,-1.573],[.23,.027,.02],"ece8e1",{radius:.012});
 
     // Bed below the window. The blue-and-ivory bands continue down both sides.
     const bed=item("bed");
     const bx=-2.28, bz=.7;
     for(const x of [bx-.77,bx+.77]) for(const z of [bz-1.17,bz+1.17])
-      puff([x,.14,z],[.265,.27,.26],"d39d81");
-    timber([bx,.32,bz],[2.01,.36,2.97],"deb08d",{shade:true,radius:.145});
-    timber([bx,.64,-.77],[2.02,.91,.22],"e7b58e",{shade:true,radius:.106});
-    for(let i=0;i<3;i++) puff([bx+(i-1)*.57,1.0,-.77],[.85,i===1?.79:.58,.23],"e7b58e");
-    box([bx,.502,bz],[1.91,.3,2.84],"f7e9de",{radius:.14,shade:true});
-    const stripeColors=["80afd1","fff5e6","9abedc","fff4df"].map(rgb);
-    const bandWidth=2.30/8;
-    const seams=Array.from({length:7},(_,i)=>(i+1)*bandWidth-1.15)
-      .flatMap(z=>[z-.001,z+.001]);
+      puff([x,.14,z],[.265,.27,.26],"34353a");
+    timber([bx,.32,bz],[2.05,.39,3.00],"636467",{shade:true,radius:.182});
+    timber([bx,.64,-.77],[2.02,.91,.22],"777777",{shade:true,radius:.106});
+    for(let i=0;i<3;i++) puff([bx+(i-1)*.57,1.0,-.77],[.85,i===1?.79:.58,.23],"777777");
+    box([bx,.502,bz],[1.91,.3,2.84],"ece8e1",{radius:.14,shade:true});
     item("quilt",undefined,bed);
-    box([bx,.676,.999],[1.985,.36,2.30],"e7e7df",{
-      radius:.168,shade:true,seams,step:.16,
-      texture:([x,y,z])=>stripeColors[clamp(Math.floor((z+1.15)/bandWidth),0,7)%4]
-    });
-    box([bx,.793,-.10],[1.95,.195,.26],"cbdfed",{radius:.091});
+    part="duvet";box([bx,.676,.999],[2.00,.385,2.32],"ece8e1",{radius:.184,shade:true});
+    part="";box([bx+.73,.870,1.81],[.23,.014,.082],"2b59ff",{radius:.006});
+    box([bx,.793,-.10],[1.95,.195,.26],"d6d2ca",{radius:.091});
     for(const x of [bx-.43,bx+.43]) {
       item("pillow",x<bx?"左边的枕头":"右边的枕头",bed);
       puff([x,.744,-.48],[.88,.31,.53],linen);
     }
     // One sleepy butter-yellow cushion with two round ears.
-    item("bear",undefined,bed); puff([bx,.97,-.45],[.63,.49,.28],"f4cc82");
+    item("bear",undefined,bed); puff([bx,.97,-.45],[.63,.49,.28],"2b59ff");
     for(const side of [-1,1]) {
-      puff([bx+side*.236,1.166,-.46],[.19,.18,.17],"eac282");
-      puff([bx+side*.109,.994,-.315],[.048,.052,.032],"694e47");
-      puff([bx+side*.158,.947,-.324],[.079,.039,.03],"e9a99e");
+      puff([bx+side*.236,1.166,-.46],[.19,.18,.17],"2b59ff");
+      puff([bx+side*.109,.994,-.315],[.048,.052,.032],"21232b");
+      puff([bx+side*.158,.947,-.324],[.079,.039,.03],"b6c3e3");
     }
-    puff([bx,.944,-.309],[.078,.054,.035],"846354");
+    puff([bx,.944,-.309],[.078,.054,.035],"ece8e1");
 
     // The unobstructed central wall is reserved for the skateboard and griptape.
     // A small shelf below it is sized for a ceramic figure.
@@ -279,16 +273,23 @@
         return Array.from(pixels.subarray((iy*64+ix)*3,(iy*64+ix)*3+3));
       }});
     }
-    item("speaker");box([2.92,.34,-.86],[.43,.66,.39],"946d54",{radius:.055});
-    for(const [y,d] of [[.24,.28],[.49,.15]])puff([2.92,y,-.65],[d,d,.055],"393d40");
-    box([.60,1.265,-2.22],[.30,.427,.255],"775541",{radius:.034});
+    item("wall","搁板洞洞板");part="peg";
+    box([-3.464,1.43,.12],[.066,.70,1.46],"83858a",{radius:.031});
+    part="";for(const z of [-.43,.68])puff([-3.406,1.66,z],[.087,.045,.045],"ece8e1");
+    item("speaker");box([2.92,.34,-.86],[.48,.68,.42],"d2cfc6",{radius:.095});
+    for(const [y,d] of [[.24,.32],[.50,.15]]){
+      puff([2.92,y,-.649],[d,d,.057],"292c32");
+      puff([2.92,y,-.625],[d*.79,d*.79,.048],y<.3?"2b59ff":"7e8080");
+      puff([2.92,y,-.601],[d*.39,d*.39,.047],"292c32");
+    }
+    box([.60,1.265,-2.22],[.32,.44,.27],"ccc9c0",{radius:.064});
     for(const [y,r] of [[1.19,.103],[1.365,.056]]){
       part="ring";puff([.60,y,-2.088],[r*2,r*2,.030],"a9a7a1");
-      part="";puff([.60,y,-2.073],[r*1.68,r*1.68,.031],"31313a");
+      part="";puff([.60,y,-2.073],[r*1.68,r*1.68,.031],y<1.3?"2b59ff":"31313a");
       puff([.60,y,-2.051],[r*.65,r*.65,.019],"574749");
     }
     const shelf=item("shelf");
-    timber([-.84,.99,-2.54],[1.32,.12,.34],"dfaf93",{shade:true,radius:.057});
+    timber([-.84,.99,-2.54],[1.32,.12,.34],"b2ada4",{shade:true,radius:.057});
     for(const x of [-1.33,-.35]) timber([x,.91,-2.61],[.045,.12,.15],oak);
     item("doll",undefined,shelf);
     const miniature=ceramic.create(false),clayVertices=[];
@@ -302,17 +303,17 @@
     const desk=item("desk");
     const dx=1.65,dz=-1.99;
     for(const x of [dx-1.15,dx+1.15]) for(const z of [dz-.42,dz+.42])
-      timber([x,.484,z],[.16,.925,.16],"dcaf88",{shade:true,radius:.07});
+      timber([x,.484,z],[.16,.925,.16],"4d4f52",{shade:true,radius:.07});
     timber([dx,.857,dz-.40],[2.37,.13,.085],oak);
-    timber([dx,.961,dz],[2.57,.18,1.09],"ecc499",{radius:.08,shade:true});
+    timber([dx,.944,dz],[2.61,.214,1.12],"cec9bf",{radius:.104,shade:true});
     part="pot";puff([2.71,1.17,-1.72],[.19,.245,.19],"deb997");
     puff([2.71,1.276,-1.72],[.161,.024,.161],"543c32");
     for(let k=0;k<10;k++){const a=k*Math.PI/9;puff([2.79+.072*Math.sin(a),1.17+.057*Math.cos(a),-1.72],[.033,.044,.035],"deb997");}
-    item("mat",undefined,desk); box([1.49,1.071,-1.94],[1.36,.029,.57],"a7bbaf",{radius:.013});
+    item("mat",undefined,desk); box([1.49,1.071,-1.94],[1.36,.029,.57],"343944",{radius:.013});
     item("monitor",undefined,desk);
     box([1.44,1.078,-2.197],[.43,.036,.23],"535554",{radius:.016});
     box([1.44,1.24,-2.23],[.079,.32,.07],"4c5051");
-    box([1.44,1.56,-2.243],[1.39,.84,.164],"9bb8ad",{radius:.077,shade:true});
+    box([1.44,1.56,-2.243],[1.39,.84,.164],"484c54",{radius:.077,shade:true});
     part="screen"; box([1.44,1.564,-2.154],[1.263,.693,.016],"818f9b",{radius:.007,step:.045,
       texture:(p,axis,sign,base)=>{
         const ridge1=-.02+.084*Math.sin(p[0]*5+.8)+.035*Math.cos(p[0]*12);
@@ -329,38 +330,37 @@
       const offset=(row===3&&k>3)?.24:0;
       item("key",rows[row][k]+" 键",keyboard);
       box([1.067+k*.052+offset+(wide?.12:0),1.112,-1.894+row*.047],
-        [wide?.279:.044,.013,.032],row===0?"84918e":"788481");
+        [wide?.279:.044,.013,.032],row===0&&k===0?"ff5a26":wide?"b0afab":row===0?"80838b":"ece8e1");
     }
-    item("mouse",undefined,desk); box([1.985,1.113,-1.80],[.109,.073,.168],"dfd8c9",{radius:.033});
+    item("mouse",undefined,desk); box([1.985,1.113,-1.80],[.109,.073,.168],"ece8e1",{radius:.033});
     item("tower");
-    box([2.62,.463,-2.01],[.449,.864,.71],"99afa6",{radius:.089,shade:true});
-    box([2.62,.461,-1.658],[.349,.706,.046],"b6c7b7",{radius:.021});
-    for(let i=0;i<6;i++) box([2.62,.29+i*.055,-1.628],[.195,.015,.015],"81998e",{radius:.007});
-    part="indicator"; puff([2.69,.71,-1.626],[.046,.046,.027],"fadd9f");
+    box([2.62,.463,-2.01],[.449,.864,.71],"353840",{radius:.089,shade:true});
+    box([2.62,.461,-1.658],[.349,.706,.046],"62666b",{radius:.021});
+    for(let i=0;i<6;i++) box([2.62,.29+i*.055,-1.628],[.195,.015,.015],"34363d",{radius:.007});
+    part="indicator"; puff([2.69,.71,-1.626],[.046,.046,.027],"c5f135");
     // A little mushroom reading lamp, in apricot and strawberry milk.
     item("lamp",undefined,desk);
-    puff([2.52,1.104,-2.11],[.32,.097,.30],"f3c2a3");
-    puff([2.52,1.27,-2.11],[.16,.35,.15],"f2dfbf");
-    part="shade"; puff([2.52,1.461,-2.11],[.50,.31,.47],"eea6a5");
+    puff([2.52,1.104,-2.11],[.32,.097,.30],"41434a");
+    puff([2.52,1.27,-2.11],[.16,.35,.15],"ece8e1");
+    part="shade"; puff([2.52,1.461,-2.11],[.50,.31,.47],"ff5a26");
     for(const [x,y,z] of [[2.42,1.549,-1.964],[2.62,1.528,-1.947],[2.53,1.597,-2.1]])
-      puff([x,y,z],[.072,.04,.065],"ffddc8");
+      puff([x,y,z],[.072,.04,.065],"ece8e1");
 
     // Tucked-in chair, with a muted olive upholstered seat and shaped back.
     item("chair");
     const cx=1.34,cz=-.86;
     for(const x of [cx-.25,cx+.25]) for(const z of [cz-.22,cz+.22])
       timber([x,.258,z],[.105,.50,.105],oak,{radius:.044,shade:true});
-    box([cx,.51,cz],[.75,.192,.68],"a5c9b8",{radius:.091,shade:true});
+    box([cx,.51,cz],[.75,.192,.68],"7a7975",{radius:.091,shade:true});
     for(const x of [cx-.255,cx+.255]) timber([x,.783,cz+.243],[.057,.54,.061],oak);
-    puff([cx,.974,cz+.247],[.78,.42,.18],"a6cbbb");
+    puff([cx,.974,cz+.247],[.78,.42,.18],"93918c");
 
     // A woven, pale rug anchors the otherwise clear floor.
     item("rug");
-    for(const [inset,y,color] of [[0,.033,"d3bca4"],[.035,.048,"fcf1dd"],[.10,.057,"8d9c92"],[.13,.066,"f6ead4"]])
-      box([.68,y,.86],[3.10-2*inset,.016,1.86-2*inset],color,{radius:.007,step:.19});
-
+    box([.68,.050,.86],[3.10,.080,1.86],"46484b",{radius:.038});
+    part="pile";box([.68,.078,.86],[3.04,.032,1.80],"ece8e1",{radius:.015,step:.12});
     item("bush","角落的琴叶榕");
-    part="pot";puff([3.17,.258,1.75],[.49,.53,.47],"adc9bf");
+    part="pot";puff([3.17,.258,1.75],[.49,.53,.47],"ccc7bd");
     puff([3.17,.47,1.75],[.412,.035,.396],"4d4139");
     part="";timber([3.17,.84,1.75],[.037,.77,.038],"87674e");
     for(let i=0;i<9;i++){
@@ -386,9 +386,9 @@
     for(let i=0;i<atRest.length;i+=3)boardVertices.push({pos:Array.from(atRest.subarray(i,i+3)),n:boardModel.norm.slice(i,i+3),base:boardModel.rgb.slice(i,i+3),print:boardModel.printUV.subarray(i,i+3)});
     surfaces.push({id:surfaces.length,vertices:boardVertices,indices:boardModel.idx,group:boardId,part:""});
     item("bookcase");
-    for(const x of [-1.61,-.65])timber([x,1.20,-2.45],[.075,2.40,.45],"ba966f");
-    for(const y of [.12,.68,1.24,1.80,2.36])timber([-1.13,y,-2.45],[1.03,.07,.45],"d7b791");
-    const spines=["9ba99c","ac8190","dbca9e","809bad","cb957d"];
+    for(const x of [-1.61,-.65])timber([x,1.20,-2.45],[.075,2.40,.45],"535358");
+    for(const y of [.12,.68,1.24,1.80,2.36])timber([-1.13,y,-2.45],[1.03,.07,.45],"9c9990");
+    const spines=["7f8385","5e626d","d9d5cb","6e7989","93867b"];
     for(let row=0;row<4;row++)for(let col=0;col<6;col++){
       const x=-1.51+col*.137,y=.16+row*.56,h=.29+.11*Math.abs(Math.sin(row+col*2));
       box([x,y+h/2,-2.40],[.105,h,.29],spines[(col+row)%5],{radius:.009});
@@ -425,7 +425,7 @@
       return true;
     }
     const vertices=[], colors=[], indices=[], groups=[], parts=[],printUV=[],normals=[],albedo=[];
-    const partIds={"":0,leftDoor:1,rightDoor:2,screen:3,indicator:4,shade:5,sky:6,blind:7,pot:8,ring:9};
+    const partIds={"":0,leftDoor:1,rightDoor:2,screen:3,indicator:4,shade:5,sky:6,blind:7,pot:8,ring:9,peg:10,pile:11,duvet:12};
     for(const surface of surfaces) {
       const start=vertices.length/3;
       for(const {pos,n,base,print} of surface.vertices) {
@@ -465,7 +465,7 @@
     const {pos,color,restPos,restColor,groups,parts,items}=scene;
     const on=kind=>state[items.findIndex(item=>item.kind===kind)];
     const dusk=on("window"),warm=on("lamp"),sleep=on("tower"),stars=on("monitor"),cursor=on("mouse");
-    scene.lightState={dusk,warm,sleep};scene.sky=dusk?[185,195,215]:backdrop;
+    scene.lightState={dusk,warm,sleep,blueRug:on("rug")};scene.sky=dusk?[185,195,215]:backdrop;
     pos.set(restPos); color.set(restColor);
     for(let i=0;i<groups.length;i++) {
       const j=i*3,id=groups[i],kind=items[id].kind,part=parts[i],active=state[id];
@@ -483,8 +483,8 @@
         if(kind==="fruit") {r+=6;g-=42;b+=5;}
         if(kind==="wall") {r-=17;g-=28;b+=20;}
         if(kind==="floor") {g-=13;b-=25;}
-        if(kind==="rug" && y<.10) {g-=31;b-=5;}
-        if(kind==="mat") {r+=44;g-=10;b-=9;}
+        if(kind==="rug") {r-=29;g-=6;b+=99;}
+        if(kind==="mat") {r+=5;g+=12;b+=49;}
       }
       if(dusk) {r*=.78;g*=.75;b=Math.min(255,b*.90+9);}
       if(warm && ((kind==="lamp"&&part===5)||kind==="desk"||kind==="wall"||kind==="mat")) {
