@@ -123,7 +123,7 @@ globalThis.makeTwilightRoom = function(viewport, room) {
     else if(p===12)key="duvet";
     else if(k==="wall")key="cement";
     else if(p===9)key="metal";
-    else if(["quilt","pillow","bear","rug","mat"].includes(k))key="cloth";
+    else if(["quilt","pillow","rug","mat"].includes(k))key="cloth";
     else if(k==="floor"||k==="window")key="wood";
     keys.push(key);
     const [x,y,z]=room.pos.subarray(j,j+3),ny=Math.abs(room.normals[j+1]),nx=Math.abs(room.normals[j]);
@@ -149,6 +149,7 @@ globalThis.makeTwilightRoom = function(viewport, room) {
   boardNormals(HaokoBoard.rest);
   for(let i=0;i<room.idx.length;i+=3){
     const a=room.idx[i],b=room.idx[i+1],c=room.idx[i+2],key=keys[a],kind=room.items[room.groups[a]].kind;
+    if(kind==="cat")continue;
     const bucket=key+(kind==="doll"?"-doll":kind==="skateboard"?"-board":"");
     if(!batches.has(bucket))batches.set(bucket,{key,kind,idx:[]});
     v1.fromBufferAttribute(pos,a);v2.fromBufferAttribute(pos,b).sub(v1);v3.fromBufferAttribute(pos,c).sub(v1);
@@ -161,6 +162,18 @@ globalThis.makeTwilightRoom = function(viewport, room) {
     batch.mesh=new T.Mesh(geo,material(batch.key));batch.mesh.frustumCulled=false;
     batch.mesh.castShadow=batch.key!=="sky";batch.mesh.receiveShadow=true;world.add(batch.mesh);
   }
+  world.add(room.cat.root);
+  const ray=new T.Raycaster(),pointer=new T.Vector2();
+  function catHit(nx,ny){
+    ray.setFromCamera(pointer.set(nx*2-1,1-ny*2),camera);
+    const hits=ray.intersectObject(room.cat.root,true);
+    if(!hits.length)return false;
+    const target=hits[0].distance;ray.far=target-.002;
+    try{for(const batch of batches.values())if(batch.mesh.visible&&ray.intersectObject(batch.mesh,false).length)return false;}
+    finally{ray.far=Infinity;}
+    return true;
+  }
+  let shadowTime=0;
   const hdr=renderer.extensions.has("EXT_color_buffer_float")&&renderer.capabilities.isWebGL2;
   const target=hdr?new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,samples:Math.min(2,renderer.capabilities.maxSamples)}):null;
   const bloom=hdr?new A.UnrealBloomPass(new T.Vector2(1,1),.20,.34,1.04):null;
@@ -217,8 +230,8 @@ globalThis.makeTwilightRoom = function(viewport, room) {
       for(let i=0;i<keys.length;i++)if(view.affected[room.groups[i]]){
         const j=i*3,x=pos.array[j]-cx,y=pos.array[j+1]-y0,z=pos.array[j+2]-cz;
         if(["island","stone"].includes(obj.kind))pos.array[j+1]+=Math.abs(s)*(obj.kind==="stone"?1.5:.67);
-        else if(["flower","bush","tree","bear","shelf"].includes(obj.kind)){
-          const a=s*(obj.kind==="bear"?1.7:1.1);
+        else if(["flower","bush","tree","shelf"].includes(obj.kind)){
+          const a=s*1.1;
           pos.array[j]=cx+x*Math.cos(a)-y*Math.sin(a);pos.array[j+1]=y0+x*Math.sin(a)+y*Math.cos(a);
         }else if(obj.kind==="quilt")pos.array[j+1]+=.9*s*Math.cos(z*2.6);
         else if(["key","keyboard"].includes(obj.kind))pos.array[j+1]-=Math.abs(s)*.17;
@@ -240,10 +253,12 @@ globalThis.makeTwilightRoom = function(viewport, room) {
     Object.assign(camera,{left:-w/(2*scale),right:w/(2*scale),top:h/(2*scale),bottom:-h/(2*scale)});
     camera.position.set(x+20*Math.sin(view.yaw)*cp,y+20*Math.sin(view.pitch),z+20*Math.cos(view.yaw)*cp);
     camera.lookAt(x,y,z);camera.updateProjectionMatrix();
+    const stamp=performance.now();
+    if(stamp-shadowTime>(room.catActive?100:700)){renderer.shadowMap.needsUpdate=true;shadowTime=stamp;}
     renderer.setRenderTarget(target);renderer.render(world,camera);
     if(hdr){bloom.render(renderer,null,target,0,false);output.render(renderer,null,target);}
   }
-  return {physical:true,layer,available:()=>!renderer.getContext().isContextLost(),draw};
+  return {physical:true,catHit,layer,available:()=>!renderer.getContext().isContextLost(),draw};
 };
 
 globalThis.createGlazedViewer=function(canvas,model){

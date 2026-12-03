@@ -23,7 +23,7 @@
     window:["窗户","窗外天色暗了，房间进入傍晚。","阳光又照进房间了。"],
     wardrobe:["衣柜","打开柜门，里面是叠好的衣服。","两扇小门合上了。"],
     bed:["床架和床垫","床垫轻轻颠了一下。"],quilt:["蓝白条纹被","被面鼓起一个小波浪。"],
-    pillow:["枕头","枕头被按扁，又鼓起来了。"],bear:["小熊抱枕","小熊歪头和你打招呼。"],
+    pillow:["枕头","枕头被按扁，又鼓起来了。"],cat:["被子上的奶牛猫","摸摸小猫"],
     shelf:["展示搁板","搁板上放着一起画的陶瓷娃娃。"],doll:["陶瓷娃娃","拿起来看看。"],desk:["书桌","桌面轻轻晃了晃。"],
     mat:["桌垫","桌垫换成了蓝灰色。","桌垫换回了石墨色。"],
     monitor:["显示器","屏幕切到了像素星空。","屏幕切回了落日山景。"],
@@ -250,14 +250,14 @@
       item("pillow",x<bx?"左边的枕头":"右边的枕头",bed);
       puff([x,.744,-.48],[.88,.31,.53],linen);
     }
-    // One sleepy butter-yellow cushion with two round ears.
-    item("bear",undefined,bed); puff([bx,.97,-.45],[.63,.49,.28],"2b59ff");
-    for(const side of [-1,1]) {
-      puff([bx+side*.236,1.166,-.46],[.19,.18,.17],"2b59ff");
-      puff([bx+side*.109,.994,-.315],[.048,.052,.032],"21232b");
-      puff([bx+side*.158,.947,-.324],[.079,.039,.03],"b6c3e3");
+    const quiltMin=[Infinity,Infinity,Infinity],quiltMax=[-Infinity,-Infinity,-Infinity];
+    for(const surface of surfaces)if(surface.part==="duvet")for(const {pos} of surface.vertices){
+      for(let axis=0;axis<3;axis++){quiltMin[axis]=Math.min(quiltMin[axis],pos[axis]);quiltMax[axis]=Math.max(quiltMax[axis],pos[axis]);}
     }
-    puff([bx,.944,-.309],[.078,.054,.035],"ece8e1");
+    const catId=item("cat",undefined,bed);
+    const cat=(globalThis.HaokoCat||require("./cat.js")).create((quiltMin[0]+quiltMax[0])/2,quiltMax[1],(quiltMin[2]+quiltMax[2])/2);
+    for(const surface of cat.surfaces)surfaces.push({...surface,id:surfaces.length,group,part:""});
+    cat.surfaces.length=0;
 
     // The unobstructed central wall is reserved for the skateboard and griptape.
     // A small shelf below it is sized for a ceramic figure.
@@ -455,7 +455,7 @@
     }
     for(const object of items) object.center=object.min.map((v,k)=>(v+object.max[k])/2);
     const pos=new Float32Array(vertices),color=new Uint8Array(colors);
-    return {normals:new Float32Array(normals),albedo:new Uint8Array(albedo),pos,color,boardModel,boardOffset:groups.indexOf(boardId)*3,printUV:new Float32Array(printUV),prints:[null,null,null,null],restPos:pos.slice(),restColor:color.slice(),parts:new Uint8Array(parts),
+    return {cat,catId,catOffset:groups.indexOf(catId)*3,normals:new Float32Array(normals),albedo:new Uint8Array(albedo),pos,color,boardModel,boardOffset:groups.indexOf(boardId)*3,printUV:new Float32Array(printUV),prints:[null,null,null,null],restPos:pos.slice(),restColor:color.slice(),parts:new Uint8Array(parts),
       idx:new Uint32Array(indices),groups:new Uint8Array(groups),items,sky:backdrop};
   }
 
@@ -518,8 +518,8 @@
       if(view.squish && view.affected[id]) {
         const {center,min,kind}=scene.items[view.picked],amount=view.squish;
         if(kind==="island"||kind==="stone") y+=Math.abs(amount)*(kind==="stone"?1.5:.67);
-        else if(kind==="flower"||kind==="bush"||kind==="tree"||kind==="bear"||kind==="shelf") {
-          const a=amount*(kind==="bear"?1.7:1.1),dx=x-center[0],dy=y-min[1];
+        else if(kind==="flower"||kind==="bush"||kind==="tree"||kind==="shelf") {
+          const a=amount*1.1,dx=x-center[0],dy=y-min[1];
           x=center[0]+Math.cos(a)*dx-Math.sin(a)*dy;
           y=min[1]+Math.sin(a)*dx+Math.cos(a)*dy;
         } else if(kind==="quilt") y+=amount*.9*Math.cos((z-center[2])*2.6);
@@ -643,10 +643,42 @@
   picker.value=String(room.items.findIndex(object=>object.kind==="lamp"));
   let typed="";
   let pending=false, drag=null, bounce=null, hitMap;
+  const bubble=document.createElement("span");
+  bubble.className="cat-bubble";bubble.hidden=true;bubble.setAttribute("role","status");viewport.append(bubble);
+  const catPoint=new THREE.Vector3();
+  let bubbleStart=-Infinity,catTimer=0;
+  // Bound the cost of fur and shadows on high-density touchscreens.
+  const touchDisplay=window.matchMedia("(pointer:coarse)").matches;
+  let catRatio=Math.min(window.devicePixelRatio||1,2),intervalSum=0,frameCount=0,previousFrame=0;
+  function placeBubble(now,rect){
+    room.cat.anchor(catPoint);
+    const [x,y,z,fw,fh]=view.focus,scale=Math.min(rect.width/fw,rect.height/fh)*view.zoom;
+    const dx=catPoint.x-x,dy=catPoint.y-y,dz=catPoint.z-z;
+    const sn=Math.sin(view.yaw),cs=Math.cos(view.yaw);
+    const u=rect.width/2+(dx*cs-dz*sn)*scale;
+    const v=rect.height/2-(dy*Math.cos(view.pitch)-(dx*sn+dz*cs)*Math.sin(view.pitch))*scale;
+    const visible=u>-.45*scale&&u<rect.width+.45*scale&&v>-.6*scale&&v<rect.height+.6*scale;
+    const age=now-bubbleStart;
+    bubble.hidden=!visible||age>=1800;
+    if(!bubble.hidden){
+      bubble.style.left=u+"px";bubble.style.top=v+"px";
+      bubble.style.opacity=String(Math.min(1,(1800-age)/300));
+    }
+    return visible;
+  }
+  const modalOpen=()=>!!document.querySelector("dialog[open]");
+  const wakeCat=()=>{if(!document.hidden&&!modalOpen())schedule();};
+  document.addEventListener("visibilitychange",wakeCat);
+  for(const d of document.querySelectorAll("dialog"))d.addEventListener("close",wakeCat);
   function interact(id,point) {
     const object=room.items[id];
     if(!object || document.body.classList.contains("board-focus")&&object.kind!=="skateboard") return;
     const {kind,label}=object,entry=experiences[kind];
+    if(kind==="cat"){
+      const now=performance.now(),reaction=room.cat.react(now/1000);
+      if(reaction){bubbleStart=now;bubble.textContent=reaction.text;HaokoCat.sound(reaction.type);schedule();}
+      return;
+    }
     if(kind==="skateboard"){boardFocus.open();return;}
     if(["bookcase","grip","album","monitor","speaker"].includes(kind)){
       if(kind==="monitor"){states[room.items.findIndex(o=>o.kind==="tower")]=0;setAppearance(room,states);schedule();}
@@ -724,9 +756,33 @@
       view.squish=.18*Math.exp(-5.8*time)*Math.sin(16*time);
       if(time>.73) { bounce=null; view.squish=0; }
     }
+    clearTimeout(catTimer);
+    const reacting=room.cat.pose(now/1000,view.yaw);
+    const quiltWave=(bounce&&room.items[view.picked].kind==="quilt") ? .9*view.squish : 0;
+    const phase=quiltWave?(room.cat.root.position.z-room.items[view.picked].center[2])*2.6:0;
+    room.cat.followQuilt(quiltWave*Math.cos(phase),-2.6*quiltWave*Math.sin(phase));
+    const visibleCat=placeBubble(now,rect);
+    const animateCat=visibleCat&&!document.hidden&&!modalOpen();
+    room.catActive=reacting;
+    if(animateCat){
+      if(gpu?.physical&&gpu.available()&&(reacting||!window.matchMedia("(prefers-reduced-motion: reduce)").matches))schedule();
+      else catTimer=setTimeout(schedule,180);
+    }
+    if(!gpu?.physical||!gpu.available())room.cat.bake(room.pos,room.catOffset);
     const moving=drag||bounce;
     const accelerated=gpu&&gpu.available()&&(gpu.physical||(!bounce&&view.held===undefined));
-    const ratio=Math.min(window.devicePixelRatio||1,accelerated?2:moving?1:2,(accelerated?2000:moving?720:1430)/rect.width);
+    const adapt=touchDisplay&&animateCat&&gpu?.physical&&accelerated;
+    if(adapt&&previousFrame&&now-previousFrame<100){
+      intervalSum+=now-previousFrame;frameCount++;
+      if(frameCount>=45){
+        const mean=intervalSum/frameCount,limit=Math.min(window.devicePixelRatio||1,2);
+        if(mean>20)catRatio=Math.max(.9,catRatio-.15);
+        else if(mean<17.3)catRatio=Math.min(limit,catRatio+.05);
+        intervalSum=frameCount=0;
+      }
+    }else{intervalSum=frameCount=0;}
+    previousFrame=adapt?now:0;
+    const ratio=Math.min(window.devicePixelRatio||1,adapt?catRatio:accelerated?2:moving?1:2,(accelerated?2000:moving?720:1430)/rect.width);
     const w=Math.round(rect.width*ratio),h=Math.round(rect.height*ratio);
     if(gpu)gpu.layer.hidden=!accelerated;
     if(accelerated){
@@ -802,11 +858,15 @@
     if(!drag || drag.id!==e.pointerId) return;
     if(!drag.moved && e.type==="pointerup") {
       const rect=viewport.getBoundingClientRect();
+      const nx=(e.clientX-rect.left)/rect.width,ny=(e.clientY-rect.top)/rect.height;
+      if(gpu?.physical&&gpu.available()&&gpu.catHit(nx,ny)){
+        interact(room.catId,[nx,ny]);drag=null;schedule();return;
+      }
       const w=hitMap?canvas.width:Math.round(rect.width),h=hitMap?canvas.height:Math.round(rect.height);
       const map=hitMap||new Uint8Array(w*h);
-      if(!hitMap)render(room,w,h,view,map);
+      if(!hitMap){room.cat.bake(room.pos,room.catOffset);render(room,w,h,view,map);}
       const px=Math.floor((e.clientX-rect.left)*w/rect.width),py=Math.floor((e.clientY-rect.top)*h/rect.height);
-      if(px>=0 && px<w && py>=0 && py<h)interact(map[py*w+px],[px/w,py/h]);
+      if(px>=0 && px<w && py>=0 && py<h){const id=map[py*w+px];if(!gpu?.physical||!gpu.available()||id!==room.catId)interact(id,[px/w,py/h]);}
     }
     drag=null; schedule();
   }

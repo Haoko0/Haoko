@@ -86,7 +86,7 @@
   <script defer src="./runner.js"></script>
   <script defer src="./extras.js?v=skate2"></script>
   <script defer src="./graphics.js?v=board2"></script>
-  <script defer src="./twilight.js?v=street"></script><script defer src="./room.js?v=custom-deck"></script>
+  <script defer src="./cat.js"></script><script defer src="./twilight.js?v=cat"></script><script defer src="./room.js?v=cat"></script>
   <style>
     body{width:min(76rem,calc(100% - 2rem))}
     body>header{padding:.9rem 0}.introduction{margin:0}.introduction h2{font-size:clamp(1.5rem,3vw,2.3rem);margin:0}
@@ -101,7 +101,7 @@
   <link rel="stylesheet" href="./hud.css">
   <link rel="stylesheet" href="./skate.css">
   <script defer src="./hud.js"></script>
-</head>
+<style>.cat-bubble{position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-100%);padding:.35em .75em;border-radius:999px;background:rgba(33,32,35,.73);color:#fff9ed;font:500 15px/1.4 system-ui,sans-serif;white-space:nowrap}.cat-bubble[hidden]{display:none}</style></head>
 <body>
   <header>
     <h1>Haoko 的房间</h1>
@@ -119,7 +119,7 @@
       </div>
       <figure>
         <div class="viewport">
-          <img src="./room.jpg?v=street" width="1080" height="568" alt="深岩灰微缩工作室，奶油色床上摆着蓝色抱枕，黑白棋盘地毯旁立着滑板，书桌上亮着橙色蘑菇灯。">
+          <img src="./room.jpg?v=cat" width="1080" height="568" alt="深岩灰微缩工作室，奶油色被子中央趴着黑白短毛猫，黑白棋盘地毯旁立着滑板，书桌上亮着橙色蘑菇灯。">
           <canvas id="scene" tabindex="0" role="img" aria-label="可旋转的三维房间小岛。左边是奶油色条纹床和衣柜，右边是电脑桌。可用方向键旋转、加减键缩放、Home 键复位。"></canvas>
         </div>
         <figcaption id="room-controls" hidden>
