@@ -18,7 +18,7 @@
     if(!dlg.open)return;
     if(phase!=="run"){reset();phase="run";input.textContent="起跳 / 翻板";status.textContent="";queue();return;}
     if(jumps>=2)return;
-    grinding=null;jumps++;vy=jumps===1?445:365;globalThis.boardSound("pop");
+    grinding=null;jumps++;vy=jumps===1?445:365;globalThis.boardSound(jumps===1?"pop":"flip");
     if(jumps===2){spin=.44;bonus+=8;status.textContent="空中翻板 +8";}
   }
   function finish(){

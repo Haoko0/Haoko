@@ -1,21 +1,16 @@
 (()=>{
   const TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
   const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
-  let audio;
-  globalThis.boardSound=type=>{
-    if(document.getElementById("music").getAttribute("aria-pressed")!=="true")return;
-    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-    try{
-      audio??=new AC();if(audio.state==="suspended")audio.resume().catch(()=>{});
-      const wheel=type==="wheel",landing=type==="land",dur=wheel?.22:landing?.11:.065;
+  globalThis.boardSound=type=>globalThis.roomAudio?.playSfx("isSkateSfxOn",audio=>{
+      const wheel=type==="wheel",landing=type==="land",dur=wheel?.22:landing?.11:type==="flip"?.12:.065;
       const buf=audio.createBuffer(1,Math.ceil(audio.sampleRate*dur),audio.sampleRate),data=buf.getChannelData(0);
       for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(wheel?.64+.36*Math.sin(i*.017):1);
       const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),amp=audio.createGain();
       src.buffer=buf;filter.type=wheel?"bandpass":"lowpass";filter.frequency.value=wheel?2300:landing?850:3400;
       amp.gain.setValueAtTime(wheel?.06:.14,audio.currentTime);amp.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+dur);
-      src.connect(filter).connect(amp).connect(audio.destination);src.start();src.onended=()=>{src.disconnect();filter.disconnect();amp.disconnect();};
-    }catch{/* The experience also runs silently when audio is unavailable. */}
-  };
+      src.connect(filter).connect(amp);
+      return {source:src,effects:[filter,amp],duration:dur};
+  });
   globalThis.makeBoardFocus=(room,schedule,camera,overview,render)=>{
     const api=globalThis.HaokoBoard,model=room.boardModel,rest=api.rest;
     const subject={yaw:.22,pitch:.25,focus:[rest.x,.74,rest.z,2.16,2.12]};
@@ -81,6 +76,7 @@
         let p;
         if(t<.48)p=blend(rest,grounded,t/.48);
         else if(t<1.38){const u=(t-.48)/.90;if(!anim.popped){anim.popped=true;boardSound("pop");}
+          if(u>.36&&!anim.flipped){anim.flipped=true;boardSound("flip");}
           p={...grounded,y:grounded.y+3.6*u*(1-u),roll:TAU*ease(u),tilt:.20*Math.sin(TAU*u),spin:14*u};}
         else if(t<1.72){if(!anim.landed){anim.landed=true;boardSound("land");navigator.vibrate?.(12);}
           p={...grounded,y:grounded.y-.024*Math.abs(Math.sin((t-1.38)*22))*Math.exp(-12*(t-1.38))};}

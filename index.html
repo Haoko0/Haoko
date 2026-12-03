@@ -82,11 +82,11 @@
   <script defer src="./clinic.js"></script>
   <script defer src="./three.min.js"></script>
   <script defer src="./room-addons.js"></script><script defer src="./deck-art.js"></script><script defer src="./board.js?v=custom-deck"></script>
-  <script defer src="./skate-room.js?v=custom-deck"></script>
-  <script defer src="./runner.js"></script>
-  <script defer src="./extras.js?v=skate2"></script>
+  <script defer src="./audio.js"></script><script defer src="./skate-room.js?v=channels"></script>
+  <script defer src="./runner.js?v=channels"></script>
+  <script defer src="./extras.js?v=channels"></script>
   <script defer src="./graphics.js?v=board2"></script>
-  <script defer src="./cat.js"></script><script defer src="./twilight.js?v=cat"></script><script defer src="./room.js?v=cat"></script>
+  <script defer src="./cat.js?v=channels"></script><script defer src="./twilight.js?v=cat"></script><script defer src="./room.js?v=audio-channels"></script>
   <style>
     body{width:min(76rem,calc(100% - 2rem))}
     body>header{padding:.9rem 0}.introduction{margin:0}.introduction h2{font-size:clamp(1.5rem,3vw,2.3rem);margin:0}
@@ -98,19 +98,25 @@
       .zones{display:grid;grid-template-columns:repeat(4,1fr)}.zones button{padding:0 .3rem}
       figcaption{gap:.3rem}.hint{width:100%}.controls{gap:0}.controls button{min-width:44px;padding:0 .42rem}}
   </style>
-  <link rel="stylesheet" href="./hud.css">
+  <link rel="stylesheet" href="./hud.css?v=channels">
   <link rel="stylesheet" href="./skate.css">
-  <script defer src="./hud.js"></script>
+  <script defer src="./hud.js?v=channels"></script>
 <style>.cat-bubble{position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-100%);padding:.35em .75em;border-radius:999px;background:rgba(33,32,35,.73);color:#fff9ed;font:500 15px/1.4 system-ui,sans-serif;white-space:nowrap}.cat-bubble[hidden]{display:none}</style></head>
 <body>
   <header>
     <h1>Haoko 的房间</h1>
     <div class="hud-tools">
       <button id="decorate" aria-label="装扮与环境" aria-controls="room-controls" aria-expanded="false" title="装扮与环境"><svg viewBox="0 0 24 24"><path d="M4 7h6m4 0h6M4 17h10m4 0h2"/><circle cx="12" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg></button>
-      <button id="music" aria-label="播放或暂停音乐" aria-pressed="false" title="音乐"><svg viewBox="0 0 24 24"><path d="M9 17V6l10-2v11M9 9l10-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="16" cy="16" rx="3" ry="2"/></svg></button>
+      <button id="music" aria-label="声音设置" aria-expanded="false" aria-controls="sound-panel" title="声音设置"><svg viewBox="0 0 24 24"><path d="M9 17V6l10-2v11M9 9l10-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="16" cy="16" rx="3" ry="2"/></svg></button>
       <button id="clean" aria-label="切换纯净模式" aria-pressed="false" title="纯净模式"><svg viewBox="0 0 24 24"><path d="M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
     </div>
+    <section id="sound-panel" aria-label="声音设置" hidden>
+      <button role="switch" aria-checked="true" data-audio-key="isBgmOn"><span aria-hidden="true">🎵</span> 房间音乐 <i></i></button>
+      <button role="switch" aria-checked="true" data-audio-key="isCatSfxOn"><span aria-hidden="true">🐱</span> 小猫音效 <i></i></button>
+      <button role="switch" aria-checked="true" data-audio-key="isSkateSfxOn"><span aria-hidden="true">🛹</span> 滑板音效 <i></i></button>
+    </section>
   </header>
+  <audio id="room-bgm" preload="none" loop src="./luv-pt3.m4a"></audio>
   <main>
     <section aria-labelledby="room-title">
       <div class="introduction">

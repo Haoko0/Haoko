@@ -75,21 +75,7 @@
       return show(0);
     }
     if(kind==="monitor")return desktop();
-    if(kind==="speaker"){
-      let panel=document.getElementById("room-audio");
-      if(!panel){
-        panel=document.createElement("section");
-        panel.id="room-audio";
-        panel.setAttribute("aria-label","房间音响");
-        panel.innerHTML='<p><strong>房间音响</strong> · Nujabes &amp; Shing02 — Luv(sic.) pt3</p><audio controls preload="metadata" style="display:block;width:min(100%,420px);margin:.5rem 0" src="./luv-pt3.m4a" aria-label="房间音响播放器"></audio><button type="button">继续逛小岛</button><button type="button">关闭音响</button>';
-        document.querySelector("figure").after(panel);
-        const [visit,off]=panel.querySelectorAll("button");
-        visit.onclick=()=>{panel.hidden=true;document.getElementById("scene").focus({preventScroll:true});};
-        off.onclick=()=>{panel.querySelector("audio").pause();panel.remove();document.getElementById("music").setAttribute("aria-pressed","false");document.getElementById("scene").focus();};
-      }
-      panel.hidden=false;
-      return;
-    }
+    if(kind==="speaker")return roomAudio.toggle("isBgmOn");
     const [i,name]=({grip:[0,"DIY 砂纸"],art2:[1,"方格纸涂鸦"],art3:[2,"LOVE 涂鸦"]})[kind];
     page(name,'<img src="./wall'+i+'.webp" alt="'+name+'">'+(i===0?"<p>最好的礼物</p>":""));
   };

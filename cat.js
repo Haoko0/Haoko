@@ -191,11 +191,7 @@
     return {root,surfaces,bake,pose,react,anchor,followQuilt};
   }
   function sound(type){
-    const button=document.getElementById("music");
-    if(button.getAttribute("aria-pressed")!=="true")return;
-    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-    try{
-      const ctx=sound.ctx??=new AC();ctx.resume().catch(()=>{});
+    globalThis.roomAudio?.playSfx("isCatSfxOn",ctx=>{
       const t=ctx.currentTime,d=[.59,1.38,.36][type],amp=ctx.createGain(),filter=ctx.createBiquadFilter();
       const voice=type===2?ctx.createBufferSource():ctx.createOscillator();
       if(type===2){
@@ -212,12 +208,9 @@
         const u=i/127,env=Math.min(1,u*12,(1-u)*5);
         return env*(type===0?.073:type===2?.042:.14*(.55+.45*Math.sin(u*d*25*2*Math.PI)));
       });
-      amp.gain.setValueCurveAtTime(curve,t,d);voice.connect(filter).connect(amp).connect(ctx.destination);
-      const mute=()=>{if(button.getAttribute("aria-pressed")!=="true")amp.disconnect();};
-      const watch=new MutationObserver(mute);watch.observe(button,{attributes:true,attributeFilter:["aria-pressed"]});
-      voice.onended=()=>{watch.disconnect();voice.disconnect();filter.disconnect();amp.disconnect();};
-      voice.start(t);voice.stop(t+d);
-    }catch{/* Audio is optional on browsers with restricted playback. */}
+      amp.gain.setValueCurveAtTime(curve,t,d);voice.connect(filter).connect(amp);
+      return {source:voice,effects:[filter,amp],duration:d};
+    });
   }
   globalThis.HaokoCat={create,sound};
   if(typeof module!=="undefined")module.exports=globalThis.HaokoCat;
