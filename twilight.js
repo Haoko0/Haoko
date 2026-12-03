@@ -21,8 +21,8 @@ globalThis.makeTwilightRoom = function(viewport, room) {
   moon.shadow.camera.updateProjectionMatrix();
   moon.shadow.mapSize.setScalar(matchMedia("(pointer:coarse)").matches?1024:2048);
   moon.shadow.normalBias=.012;moon.shadow.bias=-.00025;
-  const lamp=new T.PointLight(0xff993e,3.8,4), monitor=new T.PointLight(0xffad64,.85,2.2);
-  lamp.position.set(2.49,1.48,-1.94);monitor.position.set(1.44,1.56,-1.95);
+  const lamp=new T.PointLight(0xff993e,3.8,4), monitor=new T.PointLight(0xffffff,.95,1.48,2);
+  lamp.position.set(2.49,1.48,-1.94);monitor.position.set(1.44,1.51,-1.99);
   world.add(ambient,moon,moon.target,lamp,monitor);
   let seed=731;
   function random(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;}
@@ -102,9 +102,16 @@ globalThis.makeTwilightRoom = function(viewport, room) {
     if(key==="pile")Object.assign(opts,{map:charcoalCheck,roughness:.88,bumpMap:weave,bumpScale:.002});
     if(key==="duvet")Object.assign(opts,{map:twill,roughness:.86});
     if(key==="peg")Object.assign(opts,{map:peg,bumpMap:peg,bumpScale:.002});
-    if(["ceramic","screen","wheel"].includes(key))Object.assign(opts,{clearcoat:.8,clearcoatRoughness:.19,roughness:.36,envMapIntensity:.48});
+    if(["ceramic","wheel"].includes(key))Object.assign(opts,{clearcoat:.8,clearcoatRoughness:.19,roughness:.36,envMapIntensity:.48});
     if(key==="metal")Object.assign(opts,{metalness:.52,roughness:.75,envMapIntensity:.5});
-    const m=new T.MeshPhysicalMaterial(opts);
+    const m=key==="screen"?new T.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:1.05,roughness:.64,metalness:0,envMapIntensity:.02}):new T.MeshPhysicalMaterial(opts);
+    if(key==="screen"){
+      // The panel's spill illuminates nearby objects. Its own pixels are backlit.
+      m.onBeforeCompile=shader=>{
+        shader.fragmentShader=shader.fragmentShader.replace("#include <aomap_fragment>",
+          "#include <aomap_fragment>\nreflectedLight.directDiffuse *= 0.0; reflectedLight.directSpecular *= 0.0; reflectedLight.indirectDiffuse *= 0.06; reflectedLight.indirectSpecular *= 0.06;");
+      };
+    }
     if(key==="sky"){m.map=pane;m.emissiveMap=pane;m.emissive.setScalar(.48);}
     materials.set(key,m);return m;
   }
@@ -112,9 +119,10 @@ globalThis.makeTwilightRoom = function(viewport, room) {
   for(let i=0;i<room.groups.length;i++){
     const j=i*3,k=room.items[room.groups[i]].kind,p=room.parts[i],art=room.printUV[j+2];
     let key="matte";
-    if(art)key="print"+art;
+    if(art===4)key="screen";
+    else if(art)key="print"+art;
     else if(p===6)key="sky";
-    else if(p===3)key="screen";
+    else if(p===3)key="matte";
     else if(p===5)key="shade";
     else if(k==="doll")key="ceramic";
     else if(k==="skateboard"&&room.boardModel.wheelIds[i-room.boardOffset/3]>=0)key="wheel";
@@ -127,7 +135,7 @@ globalThis.makeTwilightRoom = function(viewport, room) {
     else if(k==="floor"||k==="window")key="wood";
     keys.push(key);
     const [x,y,z]=room.pos.subarray(j,j+3),ny=Math.abs(room.normals[j+1]),nx=Math.abs(room.normals[j]);
-    if(art)uv.setXY(i,room.printUV[j],room.printUV[j+1]);
+    if(art)uv.setXY(i,room.printUV[j],art===4?1-room.printUV[j+1]:room.printUV[j+1]);
     else if(key==="sky")uv.setXY(i,(x+.09)/3.15,(y-1.31)/1.44);
     else if(key==="peg")uv.setXY(i,z*11,y*11);
     else if(key==="pile")uv.setXY(i,(x-.68)/3.04+.5,(z-.86)/1.80+.5);
@@ -164,6 +172,18 @@ globalThis.makeTwilightRoom = function(viewport, room) {
   }
   world.add(room.cat.root);
   const ray=new T.Raycaster(),pointer=new T.Vector2();
+  const computerBounds=room.items.filter(o=>o.kind==="monitor"||o.kind==="tower")
+    .map(o=>new T.Box3(new T.Vector3(...o.min),new T.Vector3(...o.max)));
+  function computerHit(nx,ny){
+    ray.setFromCamera(pointer.set(nx*2-1,1-ny*2),camera);
+    if(!computerBounds.some(box=>ray.ray.intersectsBox(box)))return -1;
+    const visible=[];
+    for(const batch of batches.values())if(batch.mesh.visible)visible.push(batch.mesh);
+    const hit=ray.intersectObjects(visible,false)[0];
+    if(!hit)return -1;
+    const id=room.groups[hit.face.a],kind=room.items[id].kind;
+    return kind==="monitor"||kind==="tower"?id:-1;
+  }
   function catHit(nx,ny){
     ray.setFromCamera(pointer.set(nx*2-1,1-ny*2),camera);
     const hits=ray.intersectObject(room.cat.root,true);
@@ -195,13 +215,19 @@ globalThis.makeTwilightRoom = function(viewport, room) {
       }
     }
     tint.needsUpdate=true;
-    world.background=st.dusk?night:day;
+    const lightsOut=!st.warm&&!st.dusk;
+    world.background=(st.dusk||lightsOut)?night:day;
+    materials.get("sky").emissive.setScalar(lightsOut?.12:.48);
+    materials.get("sky").color.setScalar(lightsOut?.46:1);
     materials.get("pile").map=st.blueRug?blueCheck:charcoalCheck;
-    ambient.intensity=st.dusk?1.46:1.75;moon.color.setHex(st.dusk?0xc4d7ff:0xffdfbf);
-    lamp.intensity=st.warm?2.35:0;monitor.intensity=st.sleep?0:.42;
+    ambient.intensity=lightsOut?.56:st.dusk&&!st.warm?.86:st.dusk?1.46:1.75;moon.intensity=lightsOut?.62:st.dusk&&!st.warm?1.28:2.35;moon.color.setHex(st.dusk?0xc4d7ff:0xffdfbf);
+    lamp.intensity=st.warm?2.35:0;
     materials.get("shade").emissive.setRGB(...(st.warm?[.84,.102,.018]:[0,0,0]));
-    materials.get("screen").emissive.setRGB(...(st.sleep?[0,0,0]:[.27,.14,.068]));
+
   }
+  const cursor=new T.Mesh(new T.PlaneGeometry(.024,.035),new T.MeshBasicMaterial({color:0x728090}));
+  cursor.position.set(1.66,1.60,-2.144);world.add(cursor);
+  let awake=false,bootStart=0;
   function draw(view,w,h,bounce,time){
     if(lastW!==w||lastH!==h){
       lastW=w;lastH=h;const dpr=renderer.getPixelRatio();
@@ -243,7 +269,7 @@ globalThis.makeTwilightRoom = function(viewport, room) {
       const radius=(.018+time*.17)*Math.min(viewport.clientWidth,viewport.clientHeight);
       Object.assign(ripple.style,{display:"block",left:bounce.point[0]*100+"%",top:bounce.point[1]*100+"%",width:radius*2+"px",height:radius+"px",opacity:String(1-time/.74)});
     }
-    for(let i=1;i<room.prints.length;i++)if(room.prints[i]&&!prints[i]){
+    for(let i=1;i<=3;i++)if(room.prints[i]&&!prints[i]){
       const img=room.prints[i],tex=new T.DataTexture(img.data,img.width,img.height);
       tex.colorSpace=T.SRGBColorSpace;tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter;tex.needsUpdate=true;
       const m=materials.get("print"+i);if(m){m.map=tex;m.needsUpdate=true;}prints[i]=tex;
@@ -255,10 +281,21 @@ globalThis.makeTwilightRoom = function(viewport, room) {
     camera.lookAt(x,y,z);camera.updateProjectionMatrix();
     const stamp=performance.now();
     if(stamp-shadowTime>(room.catActive?100:700)){renderer.shadowMap.needsUpdate=true;shadowTime=stamp;}
+    const screen=materials.get("screen"),st=room.lightState;
+    if(screen.map!==room.screenTexture&&room.screenTexture){
+      screen.map=screen.emissiveMap=room.screenTexture;screen.needsUpdate=true;
+    }
+    if(!st.sleep&&!awake)bootStart=stamp;
+    awake=!st.sleep;
+    const progress=awake?Math.min(1,(stamp-bootStart)/360):0;
+    const glow=progress*progress*(3-2*progress);
+    screen.color.setScalar(.002+.998*glow);screen.emissiveIntensity=1.05*glow;
+    monitor.intensity=glow*(st.warm?.84:1.35);cursor.visible=awake&&!!st.cursor;
     renderer.setRenderTarget(target);renderer.render(world,camera);
     if(hdr){bloom.render(renderer,null,target,0,false);output.render(renderer,null,target);}
+    return awake&&progress<1;
   }
-  return {physical:true,catHit,layer,available:()=>!renderer.getContext().isContextLost(),draw};
+  return {physical:true,catHit,computerHit,layer,available:()=>!renderer.getContext().isContextLost(),draw};
 };
 
 globalThis.createGlazedViewer=function(canvas,model){

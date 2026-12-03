@@ -314,15 +314,16 @@
     box([1.44,1.078,-2.197],[.43,.036,.23],"535554",{radius:.016});
     box([1.44,1.24,-2.23],[.079,.32,.07],"4c5051");
     box([1.44,1.56,-2.243],[1.39,.84,.164],"484c54",{radius:.077,shade:true});
-    part="screen"; box([1.44,1.564,-2.154],[1.263,.693,.016],"818f9b",{radius:.007,step:.045,
-      texture:(p,axis,sign,base)=>{
-        const ridge1=-.02+.084*Math.sin(p[0]*5+.8)+.035*Math.cos(p[0]*12);
-        const ridge2=-.15+.065*Math.sin(p[0]*7-1.1);
-        if(p[1]<ridge2) return [70,89,88];
-        if(p[1]<ridge1) return [117,139,136];
-        if(Math.hypot(p[0]-.32,p[1]-.15)<.067) return [249,215,160];
-        return [202+p[1]*20,183+p[1]*20,158+p[1]*31];
-      }});
+    part="screen";
+    const displayStart=surfaces.length;
+    box([1.44,1.564,-2.154],[1.263,.693,.016],"232529",{radius:.007,step:.15});
+    for(const face of surfaces.slice(displayStart)){
+      if(!face.vertices.some(v=>v.n[2]>.99))continue;
+      for(const v of face.vertices){
+        v.print=[(v.pos[0]-1.44)/1.263+.5,.5-(v.pos[1]-1.564)/.693,4];
+        v.base=[255,255,255];
+      }
+    }
     const keyboard=item("keyboard",undefined,desk); box([1.39,1.09,-1.82],[.76,.036,.238],"414747",{radius:.013});
     const rows=["1234567890-+=","QWERTYUIOP[]↵","ASDFGHJKL;'↑→",["Ctrl","Alt","Fn","空格","AltGr","←","↓","→"]];
     for(let row=0;row<4;row++) for(let k=0;k<(row===3?8:13);k++) {
@@ -465,7 +466,7 @@
     const {pos,color,restPos,restColor,groups,parts,items}=scene;
     const on=kind=>state[items.findIndex(item=>item.kind===kind)];
     const dusk=on("window"),warm=on("lamp"),sleep=on("tower"),stars=on("monitor"),cursor=on("mouse");
-    scene.lightState={dusk,warm,sleep,blueRug:on("rug")};scene.sky=dusk?[185,195,215]:backdrop;
+    scene.lightState={dusk,warm,sleep,cursor,blueRug:on("rug")};scene.sky=dusk?[185,195,215]:backdrop;
     pos.set(restPos); color.set(restColor);
     for(let i=0;i<groups.length;i++) {
       const j=i*3,id=groups[i],kind=items[id].kind,part=parts[i],active=state[id];
@@ -559,7 +560,7 @@
     for(let t=0;t<ids.length;t+=3) {
       if(view.held!==undefined && scene.groups[ids[t]]===view.held) continue;
       const a=ids[t]*3,b=ids[t+1]*3,c=ids[t+2]*3;
-      const uv=scene.printUV,tex=uv&&scene.prints[uv[a+2]];
+      const uv=scene.printUV,art=uv?.[a+2],tex=(art!==4||!scene.lightState?.sleep)&&uv&&scene.prints[art];
       const ax=xy[a],ay=xy[a+1], bx=xy[b],by=xy[b+1],cx=xy[c],cy=xy[c+1];
       const det=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
       if(det>=-.0001) continue;
@@ -579,7 +580,7 @@
             const v=clamp(uv[a+1]+s*(uv[b+1]-uv[a+1])+q*(uv[c+1]-uv[a+1]),0,1)*(tex.height-1);
             const ix=Math.floor(u),iy=Math.floor(v),fx=u-ix,fy=v-iy,tl=4*(iy*tex.width+ix);
             const tr=tl+(ix+1<tex.width?4:0),row=iy+1<tex.height?4*tex.width:0;
-            for(let ch=0;ch<3;ch++)pixels[k*4+ch]=((1-fy)*((1-fx)*tex.data[tl+ch]+fx*tex.data[tr+ch])+fy*((1-fx)*tex.data[tl+row+ch]+fx*tex.data[tr+row+ch]))*(scene.printBrightness??(sky===backdrop?1:.78));
+            for(let ch=0;ch<3;ch++)pixels[k*4+ch]=((1-fy)*((1-fx)*tex.data[tl+ch]+fx*tex.data[tr+ch])+fy*((1-fx)*tex.data[tl+row+ch]+fx*tex.data[tr+row+ch]))*(art===4?1:scene.printBrightness??(sky===backdrop?1:.78));
             continue;
           }
           for(let ch=0;ch<3;ch++) pixels[k*4+ch]=colors[a+ch]+s*(colors[b+ch]-colors[a+ch])+q*(colors[c+ch]-colors[a+ch]);
@@ -711,6 +712,7 @@
       states[id]^=1; message="屏幕正在休眠，点主机可以唤醒它。";
     }
     if(entry.length===3 || kind==="mouse") setAppearance(room,states);
+    if(kind==="window"&&!room.lightState.dusk&&!room.lightState.warm)message="窗边暗了下来。";
     picker.value=String(id);
     feedback.textContent=label+" · "+message;
     view.picked=id;
@@ -786,7 +788,7 @@
     const w=Math.round(rect.width*ratio),h=Math.round(rect.height*ratio);
     if(gpu)gpu.layer.hidden=!accelerated;
     if(accelerated){
-      if(gpu.physical)gpu.draw(view,w,h,bounce,time);
+      if(gpu.physical){if(gpu.draw(view,w,h,bounce,time))schedule();}
       else gpu.draw(project(room,w,h,view),w,h);
       if(bounce)schedule();
       hitMap=null;
@@ -862,6 +864,10 @@
       if(gpu?.physical&&gpu.available()&&gpu.catHit(nx,ny)){
         interact(room.catId,[nx,ny]);drag=null;schedule();return;
       }
+      if(gpu?.physical&&gpu.available()){
+        const computer=gpu.computerHit(nx,ny);
+        if(computer>=0){interact(computer,[nx,ny]);drag=null;schedule();return;}
+      }
       const w=hitMap?canvas.width:Math.round(rect.width),h=hitMap?canvas.height:Math.round(rect.height);
       const map=hitMap||new Uint8Array(w*h);
       if(!hitMap){room.cat.bake(room.pos,room.catOffset);render(room,w,h,view,map);}
@@ -885,5 +891,6 @@
   if(typeof ResizeObserver==="function") new ResizeObserver(schedule).observe(viewport);
   else window.addEventListener("resize",schedule);
   document.querySelectorAll("[data-env]").forEach(b=>b.onclick=()=>interact(room.items.findIndex(o=>o.kind===b.dataset.env)));
+  loadMonitorScreen(room,schedule);
   schedule();
 })();
