@@ -80,9 +80,13 @@
   <link rel="stylesheet" href="./extras.css?v=book">
   <script defer src="./wall-textures.js?v=album"></script>
   <script defer src="./clinic.js"></script>
-  <script defer src="./extras.js?v=skate"></script>
-  <script defer src="./graphics.js?v=hd"></script>
-  <script defer src="./room.js?v=skate"></script>
+  <script defer src="./three.min.js"></script>
+  <script defer src="./board.js"></script>
+  <script defer src="./skate-room.js"></script>
+  <script defer src="./runner.js"></script>
+  <script defer src="./extras.js?v=skate2"></script>
+  <script defer src="./graphics.js?v=board2"></script>
+  <script defer src="./room.js?v=skate2"></script>
   <style>
     body{width:min(76rem,calc(100% - 2rem))}
     body>header{padding:.9rem 0}.introduction{margin:0}.introduction h2{font-size:clamp(1.5rem,3vw,2.3rem);margin:0}
@@ -95,6 +99,7 @@
       figcaption{gap:.3rem}.hint{width:100%}.controls{gap:0}.controls button{min-width:44px;padding:0 .42rem}}
   </style>
   <link rel="stylesheet" href="./hud.css">
+  <link rel="stylesheet" href="./skate.css">
   <script defer src="./hud.js"></script>
 </head>
 <body>
@@ -141,6 +146,21 @@
       </figure>
     </section>
   </main>
+  <button type="button" id="board-exit" aria-label="关闭滑板聚焦，返回全景">✕</button>
+  <nav id="board-actions" aria-label="滑板互动"><button data-board="flip">秀个翻板</button><button data-board="inspect">360° 检视</button><button data-board="ride">屋里滑一圈</button><button data-board="run">出发跑酷</button></nav>
+  <dialog id="board-inspect" aria-labelledby="board-title">
+    <header><strong id="board-title">滑板检视</strong><button id="board-return">放回房间</button></header>
+    <canvas id="board-view" tabindex="0" aria-label="拖动或按方向键旋转滑板"></canvas>
+    <footer>拖动查看，快速划动可转动车轮。 <button id="board-flipview">翻面</button></footer>
+  </dialog>
+  <dialog id="runner" aria-labelledby="runner-title">
+    <div class="run-layout">
+      <header><strong id="runner-title">滑板 · 黄昏街道</strong><button id="runner-close">退出跑酷</button></header>
+      <div class="run-stats"><strong id="runner-score">得分 0</strong><span id="runner-record">最高 0</span></div>
+      <div class="run-track"><canvas id="runner-canvas" tabindex="0" aria-label="滑板跑酷，轻点或按空格跳跃"></canvas><output id="runner-egg" hidden>可以啊</output></div>
+      <p id="runner-state" role="status"></p><button id="runner-jump">开始滑行</button>
+    </div>
+  </dialog>
   <dialog id="extra" aria-labelledby="extra-title"><header><strong id="extra-title"></strong><button type="button" id="extra-close">回到房间</button></header><div id="extra-body"></div></dialog>
   <dialog id="ceramic-inspector" aria-labelledby="inspect-title" aria-describedby="inspect-help">
     <div class="inspection-head"><h2 id="inspect-title">手绘陶瓷娃娃</h2><button type="button" data-inspect="return">放回搁板</button></div>

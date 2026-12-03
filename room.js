@@ -335,20 +335,13 @@
     for(const [inset,y,color] of [[0,.033,"d3bca4"],[.035,.048,"fcf1dd"],[.10,.057,"8d9c92"],[.13,.066,"f6ead4"]])
       box([.68,y,.86],[3.10-2*inset,.016,1.86-2*inset],color,{radius:.007,step:.19});
 
-    item("skateboard");
-    for(const x of [.60,1.34]){
-      box([x,.137,2.22],[.065,.066,.34],"99aaa9",{radius:.028});
-      for(const z of [2.055,2.385])puff([x,.094,z],[.164,.164,.087],"edc68b");
-    }
-    box([.97,.206,2.22],[.99,.079,.38],"c89260",{radius:.037});
-    box([.97,.249,2.22],[.99,.021,.364],"354344",{radius:.009});
-    for(const sign of [-1,1])for(let i=0;i<5;i++){
-      const x=.97+sign*(.49+i*.038),y=.215+i*i*.0028,w=.378*Math.sqrt(1-(i/5)**2);
-      box([x,y,2.22],[.065,.078,w],"c89260",{radius:.028});
-      box([x,y+.044,2.22],[.062,.016,w*.96],"354344",{radius:.007});
-    }
-    for(const x of [.55,.64,1.30,1.39])for(const z of [2.15,2.29])puff([x,.264,z],[.022,.009,.022],"c1c8bf");
-    for(const x of [.90,.96,1.02])box([x,.263,2.22],[.024,.008,.31],"83c4ad");
+    const boardId=item("skateboard");
+    const boardAPI=globalThis.HaokoBoard || require("./board.js");
+    const boardModel=boardAPI.create(), atRest=new Float32Array(boardModel.local.length);
+    boardAPI.pose(boardModel,boardAPI.rest,atRest);
+    const boardVertices=[];
+    for(let i=0;i<atRest.length;i+=3)boardVertices.push({pos:Array.from(atRest.subarray(i,i+3)),n:boardModel.norm.slice(i,i+3),base:boardModel.rgb.slice(i,i+3),print:boardModel.printUV.subarray(i,i+3)});
+    surfaces.push({id:surfaces.length,vertices:boardVertices,indices:boardModel.idx,group:boardId,part:""});
     item("bookcase");
     for(const x of [-1.61,-.65])timber([x,1.20,-2.45],[.075,2.40,.45],"ba966f");
     for(const y of [.12,.68,1.24,1.80,2.36])timber([-1.13,y,-2.45],[1.03,.07,.45],"d7b791");
@@ -419,7 +412,7 @@
     }
     for(const object of items) object.center=object.min.map((v,k)=>(v+object.max[k])/2);
     const pos=new Float32Array(vertices),color=new Uint8Array(colors);
-    return {pos,color,printUV:new Float32Array(printUV),prints:[],restPos:pos.slice(),restColor:color.slice(),parts:new Uint8Array(parts),
+    return {pos,color,boardModel,boardOffset:groups.indexOf(boardId)*3,printUV:new Float32Array(printUV),prints:[null,null,null,boardModel.texture],restPos:pos.slice(),restColor:color.slice(),parts:new Uint8Array(parts),
       idx:new Uint32Array(indices),groups:new Uint8Array(groups),items,sky:backdrop};
   }
 
@@ -605,9 +598,10 @@
   let pending=false, drag=null, bounce=null, hitMap;
   function interact(id,point) {
     const object=room.items[id];
-    if(!object) return;
+    if(!object || document.body.classList.contains("board-focus")&&object.kind!=="skateboard") return;
     const {kind,label}=object,entry=experiences[kind];
-    if(["skateboard","bookcase","grip","album","monitor","speaker"].includes(kind)){
+    if(kind==="skateboard"){boardFocus.open();return;}
+    if(["bookcase","grip","album","monitor","speaker"].includes(kind)){
       if(kind==="monitor"){states[room.items.findIndex(o=>o.kind==="tower")]=0;setAppearance(room,states);schedule();}
       globalThis.openRoomExtra(kind);return;
     }
@@ -656,8 +650,16 @@
     schedule();
   }
   document.getElementById("play-object").addEventListener("click",()=>interact(Number(picker.value)));
+  const boardFocus=globalThis.makeBoardFocus(room,schedule,target=>{
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)Object.assign(view,target,{focus:[...target.focus],zoom:1});
+    else {cameraTarget=target;cameraTime=performance.now();}
+    schedule();
+  },()=>selectZone("all"),render);
+  document.addEventListener("runner-resumed-room",schedule);
   function draw(now) {
     pending=false;
+    if(globalThis.skateRunning)return;
+    if(boardFocus.frame(now))schedule();
     if(cameraTarget){
       const a=1-Math.exp(-Math.max(1,now-cameraTime)/85);cameraTime=now;
       let error=0;
@@ -712,7 +714,7 @@
     document.getElementById("room-controls").hidden=false;
     if(bounce) schedule();
   }
-  function schedule() { if(!pending) { pending=true; requestAnimationFrame(draw); } }
+  function schedule() { if(!pending&&!globalThis.skateRunning) { pending=true; requestAnimationFrame(draw); } }
   function adjust(yaw,pitch,zoom) {
     cameraTarget=null;
     view.yaw=clamp(view.yaw+yaw,.06,1.44);
