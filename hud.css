@@ -3,7 +3,7 @@ html,body{width:100vw;height:100dvh;overflow:hidden;margin:0;touch-action:none;o
 *,*::before,*::after{box-sizing:border-box;scrollbar-width:none}::-webkit-scrollbar{display:none}
 body main,body figure{margin:0;padding:0}.viewport{position:fixed;inset:0;width:100vw;height:100dvh;border-radius:0}
 body>header{position:fixed;inset:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) auto max(18px,env(safe-area-inset-left));z-index:3;padding:0;border:0;align-items:center;pointer-events:none}
-body>header h1{color:#29382f;text-shadow:0 1px 5px #ffffffe6;font:500 clamp(1.1rem,3vw,1.6rem)/1.2 Georgia,"Songti SC",serif;letter-spacing:.025em}
+body>header h1{color:#fff2e3;text-shadow:0 1px 4px #21172ee6;font:500 clamp(1.1rem,3vw,1.6rem)/1.2 Georgia,"Songti SC",serif;letter-spacing:.025em}
 .introduction>h2{display:none}.hud-tools{display:flex;gap:8px;pointer-events:auto}
 .hud-tools button,.zones,#room-controls,#room-audio,#hud-toast{background:var(--glass);color:white;border:1px solid var(--rim);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 4px 20px #17221e18}
 .hud-tools button{display:grid;place-items:center;border-radius:50%;width:36px;height:36px;min-width:36px;min-height:36px;padding:8px}

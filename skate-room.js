@@ -56,7 +56,7 @@
     $("board-return").onclick=()=>dialog.close();
     dialog.addEventListener("close",()=>{cancelAnimationFrame(inspectRAF);inspectRAF=0;pointer=null;velocity=0;last=0;});
     if(typeof ResizeObserver==="function")new ResizeObserver(requestInspect).observe(canvas);
-    function put(p){api.pose(model,p,room.pos,room.boardOffset);}
+    function put(p){api.pose(model,p,room.pos,room.boardOffset);room.boardPose=p;room.boardVersion=(room.boardVersion||0)+1;}
     function blend(a,b,t){return Object.fromEntries(Object.keys(rest).map(k=>[k,mix(a[k],b[k],ease(t))]));}
     function cancel(){anim=null;put(rest);}
     function open(){if(active)return;active=true;document.body.classList.add("board-focus");document.body.classList.remove("panel-open","pure");$("decorate").setAttribute("aria-expanded","false");$("clean").setAttribute("aria-pressed","false");camera(subject);$("board-exit").focus({preventScroll:true});}

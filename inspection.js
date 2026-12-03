@@ -3,7 +3,7 @@
   globalThis.createCeramicInspector=(render,ceramic,onHeld)=>{
     const dialog=document.getElementById("ceramic-inspector");
     const canvas=document.getElementById("ceramic-view");
-    const ctx=canvas.getContext("2d",{alpha:false});
+    let ctx,studio;
     const home={yaw:0,pitch:.14,zoom:.91};
     let mesh,view={...home},drag=null,frame=0;
     function requestDraw(){
@@ -15,6 +15,7 @@
         if(!rect.width||!rect.height)return;
         const ratio=Math.min(devicePixelRatio||1,2,(drag?630:1040)/Math.max(rect.width,rect.height));
         const w=Math.max(1,Math.round(ratio*rect.width)),h=Math.max(1,Math.round(ratio*rect.height));
+        if(studio){studio.draw(w,h,view);return;}
         if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
         ceramic.light(mesh,view.yaw,view.pitch);
         const image=ctx.createImageData(w,h);
@@ -29,6 +30,10 @@
     function open(){
       if(dialog.open)return;
       mesh??=ceramic.create(true);
+      if(!ctx&&!studio){
+        studio=globalThis.createGlazedViewer?.(canvas,mesh);
+        if(!studio)ctx=canvas.getContext("2d",{alpha:false});
+      }
       view={...home};drag=null;dialog.showModal();onHeld(true);
       canvas.focus({preventScroll:true});requestDraw();
     }
