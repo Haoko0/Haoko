@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>圣诞树</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102f2a;color:#f6e8c5;font-family:Georgia,"Songti SC",SimSun,serif}main{min-height:100svh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 42%,#214a3c,#102e29 70%)}article{position:relative;border:1px solid #bda16f77;min-height:calc(100svh - 44px);width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 12px;text-align:center}canvas{width:min(500px,85vw,64vh);height:auto}h1{font-size:clamp(38px,6vw,68px);font-weight:500;letter-spacing:.17em;margin:2px 0 9px;text-indent:.17em}p{margin:0 0 21px;color:#e1cfab;font-size:16px;letter-spacing:.08em}button{font:inherit;letter-spacing:.08em;background:#eeddbb;color:#173c31;border:0;border-radius:24px;padding:11px 26px;cursor:pointer}button:focus-visible{outline:3px solid white;outline-offset:4px}
+</style><main><article><canvas width="800" height="760" aria-label="一棵挂着金色星星和圣诞彩灯的手绘松树" role="img"></canvas><h1>圣诞树</h1><p>愿这个冬夜，有一盏灯为你而亮。</p><button aria-pressed="false">点亮圣诞树</button></article></main>
+<script>
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),button=document.querySelector('button');
+function paint(lit){
+let seed=1225;
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+function dot(x,y,r,color){ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fillStyle=color;ctx.fill()}
+function stroke(x,y,u,v,c,w){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke()}
+ctx.clearRect(0,0,800,760);
+for(let i=0;i<160;i++)dot(rand()*800,rand()*750,rand()*1.5+.5,'rgba(238,228,196,.52)');
+stroke(400,715,400,116,'#9c8055',13);
+for(let layer=0;layer<34;layer++){
+let t=1-layer/34, y=118+510*t, span=22+230*t;
+for(let side of [-1,1])for(let b=0;b<7;b++){
+let len=span*(.65+.42*rand()), tip=y+45*t+rand()*32;
+stroke(400,y-32,400+side*len,tip,'#77906f',1.8);
+for(let j=0;j<82;j++){
+let f=rand(),x=400+side*len*f,by=y-32+(tip-y+32)*f;
+let c=['#547d67','#7f9b76','#3c6858','#a5af86'][Math.floor(rand()*4)];
+stroke(x,by,x+side*(4+rand()*24),by+4+rand()*22,c,1+rand()*1.5)
+}}}
+for(let i=0;i<54;i++){let f=Math.sqrt(rand()),y=150+492*f,x=400+(rand()-.5)*440*f;let color=['#e7ad55','#c75d42','#f3d69c'][i%3];ctx.shadowColor=color;ctx.shadowBlur=lit?24:0;dot(x,y,lit?5:3,lit?color:'#ada17a');ctx.shadowBlur=0}
+ctx.beginPath();for(let k=0;k<10;k++){let a=k*Math.PI/5-Math.PI/2,r=k%2?14:34;ctx.lineTo(400+Math.cos(a)*r,102+Math.sin(a)*r)}ctx.closePath();ctx.fillStyle='#efd599';ctx.shadowColor='#ffd381';ctx.shadowBlur=lit?32:0;ctx.fill();ctx.shadowBlur=0;
+}
+paint(false);button.onclick=()=>{const on=button.getAttribute('aria-pressed')==='false';button.setAttribute('aria-pressed',String(on));button.textContent=on?'熄灭彩灯':'点亮圣诞树';paint(on)};
+</script></html>
