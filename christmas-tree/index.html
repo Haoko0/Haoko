@@ -11,36 +11,33 @@ body{color:#e7eee5;background:#040a0b;font:15px/1.45 system-ui,"PingFang SC","Mi
 #sky{position:relative;isolation:isolate;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 56% 49%,#14332b88 0,transparent 45%),radial-gradient(ellipse at 9% 18%,#142b324f,transparent 50%),linear-gradient(140deg,#071114,#070e10 63%,#0c1919)}
 #cosmos{pointer-events:none}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:none}
 button,select,input{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid #b4e8bb;outline-offset:3px}
-header{position:absolute;top:max(24px,env(safe-area-inset-top));left:clamp(20px,4vw,64px);display:flex;align-items:center;gap:13px;pointer-events:none}
-.mark{width:33px;height:43px;color:#e2c98c}h1{font-family:Georgia,"Songti SC",SimSun,serif;font-size:clamp(24px,3vw,38px);letter-spacing:.18em;font-weight:500;line-height:1;margin:0}
 #palette{position:absolute;top:max(22px,env(safe-area-inset-top));right:clamp(20px,4vw,64px);width:46px;height:46px;border:1px solid #abbcaf54;border-radius:50%;background:#162320a6;display:grid;place-items:center;backdrop-filter:blur(16px)}
 #panel{position:absolute;z-index:3;top:max(81px,calc(env(safe-area-inset-top) + 57px));right:clamp(14px,4vw,64px);width:min(320px,calc(100vw - 28px));max-height:calc(100dvh - 100px);overflow:auto;overscroll-behavior:contain;padding:18px 20px;border:1px solid #97b2a84d;border-radius:18px;background:#101e1df5;box-shadow:0 16px 60px #0009;backdrop-filter:blur(22px);color-scheme:dark;touch-action:pan-y}
-#panel h2{margin:0 0 14px;font-size:18px;font-weight:550}.line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;font-size:14px}select{border:1px solid #8caaa455;background:#1c302e;padding:6px;border-radius:7px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;font-size:14px}select{border:1px solid #8caaa455;background:#1c302e;padding:6px;border-radius:7px}
 .pickers{display:flex;gap:8px;margin:16px 0}.pickers label{flex:1;font-size:13px;color:#c1cfca}.pickers input{display:block;width:100%;height:30px;margin-top:5px;padding:1px;border:1px solid #68847c;border-radius:6px;background:transparent;cursor:pointer}
-input[type=range]{width:48%;accent-color:#b9d8af;touch-action:none}output{font:12px monospace;min-width:31px;text-align:right}.reset{width:100%;margin-top:8px;padding:8px;background:#213630;border:1px solid #8aab9c66;border-radius:8px}
-#caption{position:absolute;bottom:max(28px,calc(env(safe-area-inset-bottom) + 14px));left:50%;transform:translateX(-50%);width:max-content;max-width:96%;text-align:center;pointer-events:none}
-#stageName{font-family:Georgia,"Songti SC",SimSun,serif;font-size:clamp(19px,2.2vw,28px);font-weight:400;letter-spacing:.2em;margin:0 0 6px;color:#e3dec8}
-#hint{height:1.5em;font-size:14px;color:#b5c3b9;margin:0;transition:opacity 1s}.dim{opacity:0}
-#steps{display:flex;justify-content:center;align-items:center;gap:7px;margin-bottom:12px}#steps i{width:5px;height:5px;transform:rotate(45deg);background:#6d8179}#steps .on{background:#ebd69b;box-shadow:0 0 8px #d4ba77}
-.flow-choice{display:inline-flex;gap:3px;background:#0c1718e8;border:1px solid #768d8059;border-radius:20px;padding:3px;margin:3px 0 8px;pointer-events:auto}.flow-choice[hidden]{display:none}.flow-choice button{border:0;border-radius:16px;background:transparent;padding:5px 12px;color:#aabdb4;font-size:14px}.flow-choice button[aria-pressed=true]{background:#354539;color:#f6e7be}
+input[type=range]{width:48%;accent-color:#b9d8af;touch-action:none}output{font:12px monospace;min-width:31px;text-align:right}
 #shock{position:absolute;pointer-events:none;top:50%;left:50%;width:13vmin;aspect-ratio:1;border-radius:50%;border:2px solid var(--spark,#ffd988);opacity:0}
 @keyframes shock{0%{opacity:.8;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(13)}}
-@media(max-height:480px){header,#palette{top:10px}#caption{bottom:6px}#steps{margin-bottom:2px}#panel{top:62px;max-height:calc(100dvh - 68px)}}
+@media(max-height:480px){#palette{top:10px}#panel{top:62px;max-height:calc(100dvh - 68px)}}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#panel{width:min(252px,calc(100vw - 28px));padding:17px 16px}.swatches,.actions,.actions>div{display:flex;align-items:center;justify-content:space-between;gap:7px}.swatch{min-width:29px;height:29px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));border:3px solid #18211f}.swatch[aria-pressed=true]{outline:1px solid #e2e7d9}
+.pickers{margin:18px 0 12px}.pickers label{display:grid;justify-items:center;gap:3px}.pickers input{margin:0;width:88%}.line input[type=range]{width:80%}.line{margin:12px 0}.actions{border-top:1px solid #83948b44;margin-top:14px;padding-top:10px}.actions button{display:grid;place-items:center;width:39px;height:35px;border-radius:9px;border:1px solid #61796a55;background:transparent}.actions [aria-pressed=true]{background:#3a4a40;color:#ffe8af}
 </style>
 </head>
 <body><main id="sky">
 <canvas id="cosmos" aria-hidden="true"></canvas>
 <canvas id="view" tabindex="0" aria-label="交互式粒子圣诞树。点击或按空格蓄力，第三次引爆星云，再次点击汇聚成树。"></canvas>
 <div id="shock"></div>
-<header><svg class="mark" aria-hidden="true" viewBox="0 0 36 48" fill="none" stroke="currentColor"><path d="m18 2 1.4 4.6L24 8l-4.6 1.5L18 14l-1.4-4.5L12 8l4.6-1.4zM18 15 7 32l11-5 11 5zM11 32 3 42l15-6 15 6-8-10M18 28v18"/></svg><h1>圣诞树</h1></header>
+
 <button id="palette" type="button" aria-label="调色面板" aria-expanded="false" aria-controls="panel"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 3C6.7 3 3 6.7 3 12s4 9 8.5 9c2 0 3-1.3 2.2-3-.7-1.7.3-3.2 2-3.2H18c2.1 0 3-1.6 3-3.7C21 6.9 17.1 3 12 3Z"/><circle cx="7.4" cy="11.3" r="1"/><circle cx="10.2" cy="7.6" r="1"/><circle cx="15" cy="7.7" r="1"/></svg></button>
-<section id="panel" hidden aria-label="调色面板"><h2>调色面板</h2><label class="line">色彩主题<select id="theme"></select></label><div class="pickers"><label>树身<input id="bodyColor" type="color"></label><label>螺旋灯带<input id="bandColor" type="color"></label><label>星顶高光<input id="starColor" type="color"></label></div>
-<label class="line">汇聚方向<select id="flow"><option value="-1">从上到下</option><option value="1">从下到上</option></select></label>
-<label class="line">旋转速度<input id="speed" type="range" min="0" max="2" step=".05" value=".7"><output for="speed"></output></label>
-<label class="line">粒子辉光<input id="glow" type="range" min=".35" max="1.8" step=".05" value="1"><output for="glow"></output></label>
-<label class="line">爆炸力度<input id="force" type="range" min=".6" max="1.6" step=".05" value="1"><output for="force"></output></label>
-<button class="reset" id="reset" type="button">重置为小树苗</button></section>
-<footer id="caption" aria-live="polite"><div id="steps" aria-hidden="true"><i class="on"></i><i></i><i></i></div><div class="flow-choice" id="directions" hidden role="group" aria-label="汇聚方向"><button type="button" data-flow="-1" aria-pressed="true">从上到下</button><button type="button" data-flow="1" aria-pressed="false">从下到上</button></div><h2 id="stageName">微光树苗</h2><p id="hint">轻触三次，为树苗蓄力</p></footer>
+<section id="panel" hidden aria-label="调色面板">
+<div class="swatches" role="group" aria-label="色彩主题"><button type="button" class="swatch" aria-label="经典翡翠金" aria-pressed="false" data-theme="经典翡翠金" style="--a:#36db92;--b:#ffbb5d"></button><button type="button" class="swatch" aria-label="赛博霓虹紫" aria-pressed="false" data-theme="赛博霓虹紫" style="--a:#9b55ff;--b:#ff51cc"></button><button type="button" class="swatch" aria-label="冰雪极光蓝" aria-pressed="false" data-theme="冰雪极光蓝" style="--a:#28bfed;--b:#79ffd0"></button><button type="button" class="swatch" aria-label="烈焰玫瑰粉" aria-pressed="false" data-theme="烈焰玫瑰粉" style="--a:#ef447a;--b:#ff966a"></button><button type="button" class="swatch" aria-label="黑金奢华" aria-pressed="false" data-theme="黑金奢华" style="--a:#514735;--b:#dca849"></button></div>
+<select hidden id="theme" aria-label="色彩主题"></select>
+<div class="pickers"><label><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-6 8h3l-5 7h16l-5-7h3zM12 18v3"/></svg><input id="bodyColor" type="color" aria-label="树身颜色"></label><label><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M17 4C2 6 23 8 8 12s14 3 1 8"/><circle cx="10" cy="8" r="1.5"/></svg><input id="bandColor" type="color" aria-label="灯带颜色"></label><label><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 2.4 6.4 6.7 1-5.1 4.7 1.2 6.9-5.2-3.5-5.2 3.5 1.2-6.9-5.1-4.7 6.7-1z"/></svg><input id="starColor" type="color" aria-label="星顶高光颜色"></label></div>
+<select id="flow" hidden aria-label="汇聚方向"><option value="-1">从上到下</option><option value="1">从下到上</option></select>
+<label class="line"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a7 7 0 1 0 1 7M17 3l2 5-5 1"/></svg><input id="speed" aria-label="旋转速度" type="range" min="0" max="2" step=".05" value=".7"><output hidden for="speed"></output></label><label class="line"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><input id="glow" aria-label="辉光强度" type="range" min=".35" max="1.8" step=".05" value="1"><output hidden for="glow"></output></label><label class="line"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="m13 2-8 12h6l-1 8 9-14h-7z"/></svg><input id="force" aria-label="爆炸力度" type="range" min=".6" max="1.6" step=".05" value="1"><output hidden for="force"></output></label>
+<div class="actions"><div id="flowButtons" role="group" aria-label="成树方向"><button type="button" data-flow="-1" aria-label="从上到下" aria-pressed="true"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5h12M8 8h8M10 11h4M12 13v8m-4-4 4 4 4-4"/></svg></button><button type="button" data-flow="1" aria-label="从下到上" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19h12M8 16h8M10 13h4M12 11V3m-4 4 4-4 4 4"/></svg></button></div><button id="reset" aria-label="重置为小树苗"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg></button></div></section>
+<footer class="sr-only" aria-live="polite"><span id="stageName">微光树苗</span><span id="hint">轻触三次蓄力，再轻触汇聚</span></footer>
 </main>
 <!-- 固定版本的 Three.js 可用时接管绘制。离线时由内联 WebGL 后端绘制同一组缓冲和着色器。 -->
 <script async src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
@@ -111,9 +108,10 @@ function drawCosmos(){
 const THEMES={'经典翡翠金':['#36db92','#ffbb5d','#ffeab0'],'赛博霓虹紫':['#9b55ff','#ff51cc','#60ffff'],'冰雪极光蓝':['#28bfed','#79ffd0','#e1f5ff'],'烈焰玫瑰粉':['#ef447a','#ff966a','#ffe4b9'],'黑金奢华':['#807348','#dca849','#fff1c0']};
 const inputs=['bodyColor','bandColor','starColor'].map($),theme=$('theme');
 Object.keys(THEMES).forEach(name=>theme.add(new Option(name,name)));theme.add(new Option('自定义','custom'));
+document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{theme.value=b.dataset.theme;theme.onchange()});
 function rgb(hex){return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)}
 let targets=[], colors=[],pinkTarget=0;
-function palette(values){inputs.forEach((el,i)=>el.value=values[i]);targets=values.map(rgb);
+function palette(values){document.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',String(theme.value===b.dataset.theme)));inputs.forEach((el,i)=>el.value=values[i]);targets=values.map(rgb);
  // 按主色的色相判定粉色，包括预设、玫红和低饱和浅粉。
  const [r,g,b]=targets[0],chroma=Math.max(r,g,b)-Math.min(r,g,b);
  const hue=chroma>0?((g-b)/chroma*60+360)%360:0;
@@ -158,7 +156,7 @@ for(let i=0;i<treeCount;i++){
   else if(i%3){x=v[0]*(1-t)+w[0]*t;y=2.69+v[1]*(1-t)+w[1]*t;z=.018*Math.sin(a)}
   else{x=v[0]*t;y=2.69+v[1]*t;z=(i%2?1:-1)*.16*(1-t)}
   kind=3;size=2.8+2*rnd();
- }else{const ring=i%4,r=1.15+.28*ring+.025*rnd();x=r*Math.cos(a);z=r*Math.sin(a);y=-2.39+.025*Math.sin(3*a+ring);kind=4;size=2.5+rnd()*2}
+ }else{const f=Math.sqrt(rnd()),r=.17+2.14*f,arm=i%4,b=arm*TA/4+f*5.3+(rnd()-.5)*(.14+.36*f);x=r*Math.cos(b);z=r*Math.sin(b);y=-2.45+.04*Math.sin(b*2)+.03*rnd();kind=4;size=2.2+rnd()*2.9}
  const seedVisible=i%13===0||kind===3&&i%5===0||kind===4&&i%6===0;
  const data=[x,y,z,kind,size,q,seedVisible?0:-1];add(...data);if(i%28===0)seeds.push(data);
 }
@@ -187,8 +185,15 @@ for(let i=0;i<1250;i++){
  }
  add(x,y,z,type,size,q,-1);
 }
-for(const data of seeds)for(let j=1;j<=5;j++)add(...data.slice(0,6),j*.036);
-for(let i=0;i<480;i++)add(0,0,0,5,1.4+rnd()*2,[rnd(),rnd(),rnd(),rnd()],0);
+for(const data of seeds)for(let j=1;j<=4;j++)add(...data.slice(0,6),j*.036);
+// 574 个顶点从远星和拖尾的预算转给地表星尘。螺旋薄盘与根系处于同一透视空间。
+for(let i=0;i<574;i++){
+ const q=[rnd(),rnd(),rnd(),rnd()],f=Math.pow(rnd(),.72),arm=i%4;
+ const angle=arm*TA/4+f*5.3+.30*(q[0]-.5);
+ const r=.18+2.13*f+.12*(q[1]-.5);
+ add(r*Math.cos(angle),-2.47+.04*Math.sin(2*angle)+.035*q[2],r*Math.sin(angle),4,2.6+2.8*q[3],q,i%7===0?0:-1);
+}
+for(let i=0;i<156;i++)add(0,0,0,5,1.4+rnd()*2,[rnd(),rnd(),rnd(),rnd()],0);
 // 缓冲按远星、幼苗可见点、其余实体、拖尾排列；状态变化仅调整一次 draw 的顶点数。
 const count=geometry.length/10,groups=[[],[],[],[]];
 for(let i=0;i<count;i++){const n=i*10;groups[geometry[n+3]===5?0:geometry[n+9]>0?3:geometry[n+9]===0?1:2].push(n)}
@@ -209,7 +214,7 @@ mat2 turn(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
 float ease(float t){t=clamp(t,0.,1.);return t*t*t*(10.+t*(-15.+6.*t));}
 vec3 model(float t,float mature,float yaw){
  vec3 p=aHome; float k=aType.x;
- if(k==4.){float ripple=fract(t*.13+floor(aSeed.w*4.)*.25);p.xz*=.88+.18*ripple;}
+ if(k==4.){p.xz=.88*turn(-t*.042)*p.xz;p.y+=.014*sin(t*.8+3.*length(p.xz));}
  if(k==3.)p.xz=turn(t*.48)*p.xz;
  // 树冠按屏幕余量扩宽；树顶星保持自身比例。
  if(k!=3.)p.xz*=1.12*min(1.,uAspect*1.73);p.y-=.18;p.xz=turn(yaw)*p.xz;p.yz=turn(-.12)*p.yz;
@@ -225,7 +230,7 @@ vec3 sprout(float t,float yaw){
  float side=fract(aSeed.x*7.)>.5?1.:-1.;
  vec3 p=vec3(radius*cos(az)-sin(az)*needle*side,height+needle,radius*sin(az)+cos(az)*needle*side);
  if(aSeed.w<.19)p=vec3(.016*sin(8.*f),-.95+2.10*f,.018*cos(f*6.));
- if(aType.x==4.)p=vec3(.78*cos(6.283*aSeed.y),-.99,.78*sin(6.283*aSeed.y));
+ if(aType.x==4.)p=vec3(aHome.x*.57,-1.05+.012*sin(t+aSeed.z*7.),aHome.z*.57);
  p.xz=turn(yaw)*p.xz;p.yz=turn(-.15)*p.yz;p.y+=.045*sin(t);return p;
 }
 vec3 cloud(float age,float time,vec3 origin){
@@ -248,6 +253,7 @@ void main(){
  vec3 p=seed;float charge=uPulse;
  vec3 color=k<.5?uBody:(k<1.5?uBand:(k<2.5?mix(uBand,uStar,aSeed.x):k<3.5?uStar:mix(uBody,uBand,.3)));
  if(k>=6.)color=mix(vec3(.47,.19,.075),uBand,k==8.?.35:.46+.40*aSeed.x);
+ if(k==4.)color=mix(mix(vec3(.26,.53,1.),vec3(.80,.55,1.),aSeed.x),uStar,.18+.36*pow(aSeed.w,4.));
  if(k==2.)color=mix(color,vec3(1.,.24,.32),aSeed.z*.43);
  if(k==5.){
   p=vec3((aSeed.x-.5)*2.16*uAspect,(aSeed.y-.5)*2.16,0.);p.xy+=.008*vec2(sin(t*.13+aSeed.z*30.),cos(t*.11+aSeed.w*50.));
@@ -298,7 +304,7 @@ void main(){
  if(k==3.&&uMode>.5)alpha*=.73;
  // 压低大树针叶的像素直径；根干保留局部明暗，防止相邻树皮粒子熔成实心光柱。
  if(k>=6.){alpha*=.60+.26*aSeed.y;size*=.86;}
- if(k==4.)alpha*=.60;
+ if(k==4.)alpha*=1.05;
  float projected=uHeight/(distance*.828428)*.019;
  // 可见的五瓣剪影主要由枝头大粒子承担，小针叶保留细密的肌理。
  float blossom=(k==0.||k==2.)?uBlossom*(1.-trail):0.;
@@ -377,10 +383,10 @@ window.addEventListener('resize',resize);canvas.addEventListener('webglcontextlo
 let phase='seed',taps=0,clock=0,last=0,pulseAt=-20,bangAt=0,joinAt=0,resetAt=-1,angle=0,drag=0,zoom=1,hintTimer;
 function chooseFlow(value){$('flow').value=value;document.querySelectorAll('[data-flow]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.flow===value)))}
 $('flow').onchange=()=>chooseFlow($('flow').value);
-document.querySelectorAll('[data-flow]').forEach(b=>b.onclick=()=>{chooseFlow(b.dataset.flow);if(phase==='cloud')act()});
+document.querySelectorAll('[data-flow]').forEach(b=>b.onclick=()=>{chooseFlow(b.dataset.flow);if(phase==='cloud'){panel(false);act()}});
 function caption(title,hint,step,fade=true){
- $('directions').hidden=phase!=='cloud';$('stageName').textContent=title;$('hint').textContent=hint;$('hint').classList.remove('dim');
- document.querySelectorAll('#steps i').forEach((el,i)=>el.classList.toggle('on',i===step));clearTimeout(hintTimer);
+ $('stageName').textContent=title;$('hint').textContent=hint;$('hint').classList.remove('dim');
+ clearTimeout(hintTimer);
  if(fade)hintTimer=setTimeout(()=>$('hint').classList.add('dim'),5000);
 }
 function explode(fromTree){
@@ -420,7 +426,7 @@ function tuneResolution(ms){
  const mean=frameSum/frameSamples;frameSum=0;frameSamples=0;
  slowWindows=mean>20.5?slowWindows+1:0;fastWindows=mean<17.4?fastWindows+1:0;
  let next=state.uPixels;
- if(slowWindows>=2){next=Math.max(.85,state.uPixels-.20);slowWindows=0}
+ if(slowWindows>=2){next=Math.max(1.,state.uPixels-.20);slowWindows=0}
  else if(fastWindows>=8){next=Math.min(devicePixelRatio||1,2,state.uPixels+.12);fastWindows=0}
  if(Math.abs(next-state.uPixels)>.01){pixelBudget=next;resize()}
 }
