@@ -47,12 +47,13 @@ const inputs=['bodyColor','bandColor','starColor'].map($),theme=$('theme');
 Object.keys(THEMES).forEach(name=>theme.add(new Option(name,name)));theme.add(new Option('自定义','custom'));
 document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{theme.value=b.dataset.theme;theme.onchange()});
 function rgb(hex){return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)}
-let targets=[], colors=[],pinkTarget=0;
+let targets=[], colors=[],pinkTarget=0,iceTarget=0;
 function palette(values){document.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',String(theme.value===b.dataset.theme)));inputs.forEach((el,i)=>el.value=values[i]);targets=values.map(rgb);
  // 按主色的色相判定粉色，包括预设、玫红和低饱和浅粉。
  const [r,g,b]=targets[0],chroma=Math.max(r,g,b)-Math.min(r,g,b);
  const hue=chroma>0?((g-b)/chroma*60+360)%360:0;
  pinkTarget=theme.value==='烈焰玫瑰粉'||(r>=g&&r>=b&&r>.42&&chroma>.045&&(hue>=308||hue<=9)&&b>=g*.86)?1:0;
+ iceTarget=theme.value==='冰雪极光蓝'||(b>r*1.2&&g>r*1.1&&b>=.8*g)?1:0;
  $('sky').style.setProperty('--spark',values[2])}
 theme.onchange=()=>{if(THEMES[theme.value])palette(THEMES[theme.value])};
 inputs.forEach(el=>el.oninput=()=>{theme.value='custom';palette(inputs.map(x=>x.value))});
@@ -151,8 +152,8 @@ function visibleCount(){return state.uMode===0?seedCount:state.uMode===3||(state
 const vert=`
 precision highp float;
 attribute vec3 aHome; attribute vec2 aType; attribute vec4 aSeed; attribute float aLag;
-uniform float uTime,uAge,uGather,uMode,uFrom,uYaw,uBaseYaw,uZoom,uPulse,uCharge,uAspect,uDist,uPixels,uHeight,uForce,uFade,uGlow,uFlow,uBlossom;
-uniform vec3 uBody,uBand,uStar; varying vec3 vColor; varying float vAlpha,vStyle;varying vec3 vFlower;
+uniform float uTime,uAge,uGather,uMode,uFrom,uYaw,uBaseYaw,uZoom,uPulse,uCharge,uAspect,uDist,uPixels,uHeight,uForce,uFade,uGlow,uFlow,uBlossom,uIce;
+uniform vec3 uBody,uBand,uStar; varying vec3 vColor; varying float vAlpha,vStyle;varying vec3 vFlower;varying float vSnow;
 const float tau=6.2831853;
 mat2 turn(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
 float ease(float t){t=clamp(t,0.,1.);return t*t*t*(10.+t*(-15.+6.*t));}
@@ -197,7 +198,7 @@ vec3 cloud(float age,float time,vec3 origin){
 }
 void main(){
  float lag=max(0.,aLag),t=uTime-lag,age=max(0.,uAge-lag),k=aType.x;
- vFlower=vec3(0.);
+ vFlower=vec3(0.);vSnow=0.;
  float visible=step(-.5,aLag),alpha=1.,size=aType.y,trail=step(.001,lag);
  vec3 home=vec3(0.),seed=vec3(0.);if(uMode<.5)seed=sprout(t,uYaw);if(uMode>1.5)home=model(t,1.,uYaw);
  vec3 p=seed;float charge=uPulse;
@@ -215,9 +216,16 @@ void main(){
   float parallax=.007/(.40+aSeed.z);
   vec2 xy=(aSeed.xy*2.-1.)*vec2(uAspect,1.)*span;
   xy+=span*parallax*vec2(sin(t*.065+aSeed.w*4.),cos(t*.047+aSeed.x*6.));
+  // 少量近景雪晶随深度缓慢飘落；切到粉色时转为随风摆动的花朵。
+  float special=step(.89,aSeed.w);
+  if(special>.5){float drift=t*(.011+.013*aSeed.z);
+   xy.y=(fract(aSeed.y-drift)*2.-1.)*span*1.08;
+   xy.x+=span*(.08*sin(t*.34+aSeed.w*70.)+.036*sin(t*.73+aSeed.y*30.));
+   vFlower=vec3(uBlossom,t*.37+aSeed.w*70.,1.);vSnow=1.-uBlossom;
+  }
   gl_Position=vec4(xy.x/(.414214*uAspect),xy.y/.414214,0.,farDist);
-  gl_PointSize=max(1.,size*uPixels/(1.+aSeed.z*.9));
-  vColor=mix(vec3(.31,.48,.63),uStar,.28);vAlpha=.23+.30*aSeed.w+.10*sin(t+aSeed.z*40.);vStyle=0.;return;
+  gl_PointSize=mix(max(1.,size*uPixels/(1.+aSeed.z*.9)),(6.+8.*aSeed.z)*(1.+.32*uIce)*uPixels,special);
+  vColor=mix(vec3(.31,.48,.63),uStar,.28);vAlpha=.23+.30*aSeed.w+.10*sin(t+aSeed.z*40.);vAlpha*=mix(1.,.75+.25*uIce,special);vStyle=0.;return;
  }
  float gathering=0.,localFlow=0.;
  if(uMode<.5){
@@ -273,16 +281,19 @@ void main(){
  float projected=uHeight/(distance*.828428)*.019;
  // 可见的五瓣剪影主要由枝头大粒子承担，小针叶保留细密的肌理。
  float blossom=(k==0.||k==2.)?uBlossom*(1.-trail):0.;
- float hero=k==2.?step(.62,aSeed.x):step(.968,aSeed.y);
+ float hero=k==2.?step(4.7,aType.y):step(.983,aSeed.y);
  vFlower=vec3(blossom,t*(.14+.30*aSeed.w)+tau*aSeed.y,hero);
+ vSnow=uIce*(1.-trail)*hero*((k==2.||k==0.)?1.:0.);
  size*=1.+blossom*(.02+hero*.93);
  gl_PointSize=clamp(size*projected*(.86+.30*uGlow)*(1.+charge*.7)*mix(1.,.70,trail),1.,48.*uPixels);
  // 近粒子也有像素上限；爆炸期的拖尾收窄，给星点之间留下可见间隔。
  gl_PointSize=mix(gl_PointSize,min(gl_PointSize,(3.6+2.7*aSeed.w)*uPixels),space);
+ float readable=max(blossom*hero,vSnow)*(1.-space*.87);
+ gl_PointSize=mix(gl_PointSize,max(gl_PointSize,(k==2.?15.:8.)*uPixels),readable);
  vColor=color;vAlpha=alpha*uFade*(.55+.45*uGlow);vStyle=k==2.||k==3.?1.:0.;
 }`;
 const frag=`
-precision mediump float; varying vec3 vColor;varying float vAlpha,vStyle;varying vec3 vFlower;
+precision mediump float; varying vec3 vColor;varying float vAlpha,vStyle;varying vec3 vFlower;varying float vSnow;
 void main(){
  vec2 uv=gl_PointCoord*2.-1.;float r=length(uv);if(r>1.||vAlpha<.003)discard;
  float core=exp(-42.*r*r),halo=exp(-8.1*r*r)*(1.-smoothstep(.74,1.,r));
@@ -299,6 +310,20 @@ void main(){
   float line=exp(-75.*abs(r-edge));flower*=mix(.18,.54,vFlower.z);flower+=blush*line*.20;
   light=mix(light,flower,vFlower.x);
  }
+ if(vSnow>.01){
+  // 将坐标折叠到六分之一扇区，然后计算主晶臂及两对分叉的线段距离。
+  float phase=atan(uv.y,uv.x+.00001)+vFlower.y;
+  float sector=abs(mod(phase+.523599,1.047198)-.523599);
+  vec2 p=r*vec2(cos(sector),sin(sector));
+  float stem=length(p-vec2(clamp(p.x,0.,.91),0.));
+  vec2 d=vec2(.18,.17),w=p-vec2(.45,0.);
+  float twig=length(w-d*clamp(dot(w,d)/dot(d,d),0.,1.));
+  w=p-vec2(.65,0.);d=vec2(.13,.13);
+  float fine=length(w-d*clamp(dot(w,d)/dot(d,d),0.,1.));
+  float crystal=1.-smoothstep(.022,.082,min(stem,min(twig,fine)));
+  vec3 ice=mix(vec3(.48,.83,1.),vec3(.87,.98,1.),r)*crystal+vec3(.24,.64,.92)*halo*.16;
+  light=mix(light,ice,vSnow);
+ }
  // 预乘透明度限制重叠能量：背景保留暗隙，许多相邻粒子也不会叠成白斑。
  float peak=max(.0001,max(light.r,max(light.g,light.b)));
  float coverage=1.-exp(-1.65*peak*vAlpha);
@@ -309,7 +334,7 @@ void main(){
 // 两个渲染后端共享交错缓冲、相机投影及加法混合，不需要纹理或外部资源。
 const gl=canvas.getContext('webgl',{alpha:true,antialias:false,depth:false,premultipliedAlpha:true,powerPreference:'high-performance'});
 const layouts=[['aHome',3,0],['aType',2,3],['aSeed',4,5],['aLag',1,9]];
-const state={uTime:0,uAge:0,uGather:0,uMode:0,uFrom:0,uYaw:0,uBaseYaw:0,uZoom:1,uPulse:0,uCharge:0,uAspect:1,uDist:10,uPixels:1,uHeight:800,uForce:1,uFade:1,uGlow:1,uFlow:-1,uBlossom:0,uBody:colors[0],uBand:colors[1],uStar:colors[2]};
+const state={uTime:0,uAge:0,uGather:0,uMode:0,uFrom:0,uYaw:0,uBaseYaw:0,uZoom:1,uPulse:0,uCharge:0,uAspect:1,uDist:10,uPixels:1,uHeight:800,uForce:1,uFade:1,uGlow:1,uFlow:-1,uBlossom:0,uIce:0,uBody:colors[0],uBand:colors[1],uStar:colors[2]};
 function nativeBackend(){
  function compile(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
  const program=gl.createProgram();gl.attachShader(program,compile(gl.VERTEX_SHADER,vert));gl.attachShader(program,compile(gl.FRAGMENT_SHADER,frag));gl.linkProgram(program);
@@ -411,7 +436,7 @@ function frame(now){
  state.uTime=clock;state.uAge=clock-bangAt;state.uGather=clock-joinAt;
  const p=Math.max(0,clock-pulseAt);state.uPulse=state.uMode===0?Math.sin(Math.min(p/.36,1)*Math.PI)*Math.exp(-p*2):0;
  state.uCharge=state.uMode===0?Math.exp(-Math.pow((p-.34)/.16,2)):0;
- state.uBlossom+=(pinkTarget-state.uBlossom)*blend;
+ state.uBlossom+=(pinkTarget-state.uBlossom)*blend;state.uIce+=(iceTarget-state.uIce)*blend;
  state.uGlow+=(settings.glow-state.uGlow)*blend;
  backend.draw();requestAnimationFrame(frame)
 }
