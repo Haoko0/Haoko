@@ -30,7 +30,7 @@ input[type=range]{width:48%;accent-color:#b9d8af;touch-action:none}output{font:1
 <button id="palette" type="button" aria-label="调色面板" aria-expanded="false" aria-controls="panel"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 3C6.7 3 3 6.7 3 12s4 9 8.5 9c2 0 3-1.3 2.2-3-.7-1.7.3-3.2 2-3.2H18c2.1 0 3-1.6 3-3.7C21 6.9 17.1 3 12 3Z"/><circle cx="7.4" cy="11.3" r="1"/><circle cx="10.2" cy="7.6" r="1"/><circle cx="15" cy="7.7" r="1"/></svg></button>
 <button id="audioBtn" class="tool" aria-label="音效" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10h4l5-4v12l-5-4H4zm12-2a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></button>
 <button id="pure" class="tool" aria-label="纯净模式" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></svg></button><section id="panel" hidden aria-label="调色面板">
-<div class="swatches" role="group" aria-label="色彩主题"><button type="button" class="swatch" aria-label="经典翡翠金" aria-pressed="false" data-theme="经典翡翠金" style="--a:#47bc84;--b:#ffbb5d"></button><button type="button" class="swatch" aria-label="赛博霓虹紫" aria-pressed="false" data-theme="赛博霓虹紫" style="--a:#9b55ff;--b:#ff51cc"></button><button type="button" class="swatch" aria-label="冰雪极光蓝" aria-pressed="false" data-theme="冰雪极光蓝" style="--a:#28bfed;--b:#79ffd0"></button><button type="button" class="swatch" aria-label="烈焰玫瑰粉" aria-pressed="false" data-theme="烈焰玫瑰粉" style="--a:#ef447a;--b:#ff966a"></button><button type="button" class="swatch" aria-label="黑金奢华" aria-pressed="false" data-theme="黑金奢华" style="--a:#514735;--b:#dca849"></button></div>
+<div class="swatches" role="group" aria-label="色彩主题"><button type="button" class="swatch" aria-label="香槟玫瑰" aria-pressed="true" data-theme="香槟玫瑰" style="--a:#d09ba3;--b:#ffeec9"></button><button type="button" class="swatch" aria-label="经典翡翠金" aria-pressed="false" data-theme="经典翡翠金" style="--a:#47bc84;--b:#ffbb5d"></button><button type="button" class="swatch" aria-label="赛博霓虹紫" aria-pressed="false" data-theme="赛博霓虹紫" style="--a:#9b55ff;--b:#ff51cc"></button><button type="button" class="swatch" aria-label="冰雪极光蓝" aria-pressed="false" data-theme="冰雪极光蓝" style="--a:#28bfed;--b:#79ffd0"></button><button type="button" class="swatch" aria-label="烈焰玫瑰粉" aria-pressed="false" data-theme="烈焰玫瑰粉" style="--a:#ef447a;--b:#ff966a"></button><button type="button" class="swatch" aria-label="黑金奢华" aria-pressed="false" data-theme="黑金奢华" style="--a:#514735;--b:#dca849"></button></div>
 <select hidden id="theme" aria-label="色彩主题"></select>
 <div class="pickers"><label><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-6 8h3l-5 7h16l-5-7h3zM12 18v3"/></svg><input id="bodyColor" type="color" aria-label="树身颜色"></label><label><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M17 4C2 6 23 8 8 12s14 3 1 8"/><circle cx="10" cy="8" r="1.5"/></svg><input id="bandColor" type="color" aria-label="灯带颜色"></label><label><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 2.4 6.4 6.7 1-5.1 4.7 1.2 6.9-5.2-3.5-5.2 3.5 1.2-6.9-5.1-4.7 6.7-1z"/></svg><input id="starColor" type="color" aria-label="星顶高光颜色"></label></div>
 <label class="line"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a7 7 0 1 0 1 7M17 3l2 5-5 1"/></svg><input id="speed" aria-label="旋转速度" type="range" min="0" max="2" step=".05" value=".7"><output hidden for="speed"></output></label><label class="line"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><input id="glow" aria-label="辉光强度" type="range" min=".35" max="1.8" step=".05" value="1"><output hidden for="glow"></output></label><label class="line"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="m13 2-8 12h6l-1 8 9-14h-7z"/></svg><input id="force" aria-label="爆炸力度" type="range" min=".6" max="1.6" step=".05" value="1"><output hidden for="force"></output></label>
@@ -43,7 +43,7 @@ input[type=range]{width:48%;accent-color:#b9d8af;touch-action:none}output{font:1
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('view'), TAU=Math.PI*2;
 
-const THEMES={'经典翡翠金':['#36db92','#ffbb5d','#ffeab0'],'赛博霓虹紫':['#9b55ff','#ff51cc','#60ffff'],'冰雪极光蓝':['#28bfed','#79ffd0','#e1f5ff'],'烈焰玫瑰粉':['#ef447a','#ff966a','#ffe4b9'],'黑金奢华':['#807348','#dca849','#fff1c0']};
+const THEMES={'香槟玫瑰':['#985968','#ffe5ed','#ffdd89'],'经典翡翠金':['#36db92','#ffbb5d','#ffeab0'],'赛博霓虹紫':['#9b55ff','#ff51cc','#60ffff'],'冰雪极光蓝':['#28bfed','#79ffd0','#e1f5ff'],'烈焰玫瑰粉':['#ef447a','#ff966a','#ffe4b9'],'黑金奢华':['#807348','#dca849','#fff1c0']};
 const inputs=['bodyColor','bandColor','starColor'].map($),theme=$('theme');
 Object.keys(THEMES).forEach(name=>theme.add(new Option(name,name)));theme.add(new Option('自定义','custom'));
 document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{theme.value=b.dataset.theme;theme.onchange()});
@@ -53,7 +53,7 @@ function palette(values){document.querySelectorAll('[data-theme]').forEach(b=>b.
  // 按主色的色相判定粉色，包括预设、玫红和低饱和浅粉。
  const [r,g,b]=targets[0],chroma=Math.max(r,g,b)-Math.min(r,g,b);
  const hue=chroma>0?((g-b)/chroma*60+360)%360:0;
- pinkTarget=theme.value==='烈焰玫瑰粉'||(r>=g&&r>=b&&r>.42&&chroma>.045&&(hue>=308||hue<=9)&&b>=g*.86)?1:0;
+ pinkTarget=theme.value==='烈焰玫瑰粉'||(theme.value==='custom'&&r>=g&&r>=b&&r>.42&&chroma>.045&&(hue>=308||hue<=9)&&b>=g*.86)?1:0;
  iceTarget=theme.value==='冰雪极光蓝'||(b>r*1.2&&g>r*1.1&&b>=.8*g)?1:0;
  $('sky').style.setProperty('--spark',values[2])}
 theme.onchange=()=>{if(THEMES[theme.value])palette(THEMES[theme.value])};
@@ -84,26 +84,34 @@ function seedPoint(i){
  return [p,tag];
 }
 for(let i=0;i<500;i++)point([rand(),rand(),i%3],0,0,3+rand()*3);
-for(let i=0;i<5000;i++){
+for(let i=0;i<3200;i++){
  const level=Math.floor(8.999*Math.pow(rand(),1.22)),h=level/8,arm=Math.floor(rand()*(16-level)),f=Math.sqrt(rand()),leaf=rand();
  const a=arm*TA/(16-level)+level*2.4+(rand()-.5)*.30+.045*Math.sin(f*7+arm);
  const r=(225*Math.pow(1-level/8.65,.84)+3)*f,y=-131+h*397-(14+30*(1-h))*f*f+leaf*10;
  const [sp,tag]=i<3200?seedPoint(i):[zero,-1];
- point([r*Math.cos(a),y,r*Math.sin(a)],1,leaf>.76?1:0,2.5+2.5*leaf,ball(),zero,sp,tag);
+ if(i%3===0){const t=rand(),angle=TA*(3.75*t+.12),w=rand()+rand()-1;
+  const radius=221*Math.pow(1-t,.83)+5+11*w;
+  point([radius*Math.cos(angle),-176+449*t+22*w,radius*Math.sin(angle)],2,2,3.7+2.0*rand(),ball(),zero,sp,tag);
+ }else point([r*Math.cos(a),y,r*Math.sin(a)],1,leaf>.76?1:0,2.5+2.5*leaf,ball(),zero,sp,tag);
 }
-for(let i=0;i<1000;i++){
- const row=i%2,t=(Math.floor(i/2)+.5)/500,a=TA*(3.6*t+row*.5+.09),r=224*Math.pow(1-t,.85)+4;
- point([r*Math.cos(a),-168+436*t-8*Math.cos(3*a)*(1-t),r*Math.sin(a)],2,row?3:2,i%13===0?5.4:3.1);
+for(let i=0;i<1500;i++){
+ const row=i%2,t=(Math.floor(i/2)+rand())/750,a=TA*(3.75*t+row*.075+.09);
+ const dust=(rand()+rand()+rand()-1.5),r=222*Math.pow(1-t,.83)+5+dust*(8+8*(1-t));
+ point([r*Math.cos(a),-176+449*t+dust*(13-7*t),r*Math.sin(a)],2,row&&i%15===1?3:2,i%17===0?6.3:4.4+rand()*1.4);
 }
-for(let i=0;i<950;i++){
+for(let i=0;i<640;i++){
  const t=rand(),a=TA*rand();let pos;
- if(i<420){const h=i%4?t*.48:t,r=(4+13*(1-h)+18*Math.exp(-16*h))*(.88+.13*Math.cos(9*a+3*h));pos=[r*Math.cos(a),-235+478*h,r*Math.sin(a)]}
+ if(i<270){const h=i%4?t*.48:t,r=(4+13*(1-h)+18*Math.exp(-16*h))*(.88+.13*Math.cos(9*a+3*h));pos=[r*Math.cos(a),-235+478*h,r*Math.sin(a)]}
  else{const j=i%9,angle=j*TA/9+.17*Math.sin(5*t+j)+(i%2?1:-1)*.21*Math.max(0,2*t-1),r=12+(86+24*Math.sin(j))*t;pos=[r*Math.cos(angle),-236+25*(1-t)*(1-t),r*Math.sin(angle)]}
  point(pos,3,4,2.5+1.4*rand());
 }
-// 九圈地面，最外径向坐标为 400；间隔刻度和随时间向内移动的波峰分开处理。
-for(let i=0;i<1500;i++){const j=i%9,k=Math.floor(i/9),a=TA*k/167+.017*j,r=50+j*43.75-(k%8===0?4:0);
- point([r*Math.cos(a),-243,r*Math.sin(a)],4,k%8===0?3:5,k%8===0?5:3.6);
+// 星轨以细粒而非实线显形。环心、环间隙与外缘各有不同的采样宽度。
+for(let i=0;i<4400;i++){
+ const j=i%9,a=TA*rand(),grain=(rand()+rand()+rand()-1.5);
+ const ridge=29+j*43.7+6*Math.sin(a*2+j*.69);
+ const r=Math.min(400,Math.max(12,i%5===0?400*Math.sqrt(rand()):ridge+grain*(12+j*2.7)));
+ const y=-243+grain*(5+2*j);
+ point([r*Math.cos(a),y,r*Math.sin(a)],4,i%9===0?3:5,2+2.7*rand());
 }
 function line(a,b,t){return a.map((v,i)=>v+(b[i]-v)*t)}
 function outline(points,t){const n=(points.length-1)*t,k=Math.min(points.length-2,Math.floor(n));return line(points[k],points[k+1],n-k)}
@@ -146,13 +154,13 @@ function prop(type,center,scale,n,kind,index){
 }
 const ornaments=['cane','sock','bell','gift','bauble'];
 for(let j=0;j<25;j++){const l=j%9,h=l/8,a=j*2.4+.37,r=207*Math.pow(1-l/8.65,.84);
- prop(ornaments[(l+Math.floor(j/9)*2)%5],[r*Math.cos(a),-155+397*h-23*(1-h),r*Math.sin(a)],(1-.44*h)*35,88,5,j)}
+ prop(ornaments[(l+Math.floor(j/9)*2)%5],[r*Math.cos(a),-155+397*h-23*(1-h),r*Math.sin(a)],(1-.44*h)*35,58,5,j)}
 const ground=[['gift',-86,50,60],['gift',-129,14,39],['hat',72,83,62],['cane',135,-4,65],['gift',41,-96,51],['cane',-50,-103,45]];
-ground.forEach(([name,x,z,sz],j)=>prop(name,[x,-237+sz*(name==='cane'?.56:.40),z],sz,j===5?215:217,6,j));
-for(let i=0;i<450;i++){const k=i%10,t=rand(),a=k*Math.PI/5+Math.PI/2,r=k%2?15:38,b=a+Math.PI/5,R=k%2?38:15;let p;
- if(i%7===0){const h=TA*rand();p=[44*Math.cos(h),8*Math.sin(h),24*Math.sin(h)]}
+ground.forEach(([name,x,z,sz],j)=>prop(name,[x,-237+sz*(name==='cane'?.56:.40),z],sz,150,6,j));
+for(let i=0;i<310;i++){const k=i%10,t=rand(),a=k*Math.PI/5+Math.PI/2,r=k%2?15:38,b=a+Math.PI/5,R=k%2?38:15;let p;
+ if(i%17===0){const h=TA*rand();p=[44*Math.cos(h),8*Math.sin(h),24*Math.sin(h)]}
  else if(i%4===0)p=[r*Math.cos(a)*t,r*Math.sin(a)*t,(i%2===0&&i%8===0?1:-1)*14*(1-t)];
- else p=line([r*Math.cos(a),r*Math.sin(a),0],[R*Math.cos(b),R*Math.sin(b),0],t);
+ else{p=line([r*Math.cos(a),r*Math.sin(a),0],[R*Math.cos(b),R*Math.sin(b),0],t);if(i%3){const f=Math.sqrt(rand());p=p.map(v=>v*f)}}
  point([0,297,0],7,3,3.1+1.7*rand(),[.36,.37,.37],p);
 }
 // 六条独立的下落飘带，每条 100 点；只有汇聚期间才提交。
@@ -184,34 +192,34 @@ void main(){
  vShape=0.;vSpin=key*tau+time*.18;vAlpha=.72+.23*aRandom.y;vColor=ink(aMeta.y);
  vec3 p=vec3(0.);float pixelSize=0.;
  if(k<.5){
-  float layer=aHome.z,depth=(.88-layer*.37)*uDist,d=uDist+depth,span=d*.414214;
+  float layer=aHome.z,depth=(.88-layer*.37)*uDist,d=uDist+depth,span=d*.26;
   float y=fract(aHome.y-time*(.009+.006*layer));
   float x=fract(aHome.x+.019*sin(time*.27+key*31.)+.009*sin(time*.61+key*13.));
   p=vec3((x*2.-1.)*span*uAspect*1.07,(y*2.-1.)*span*1.08,-depth);
-  pixelSize=(2.8+layer*2.3+2.*aRandom.y)*uPixels;vAlpha=.065+.087*layer+.105*key;
+  pixelSize=(1.5+layer*1.36+1.5*aRandom.y)*uPixels;vAlpha=.13+.13*layer+.15*key;
   vShape=1.;vColor=mix(vec3(.74,.70,.61),vec3(1.,.97,.89),key);vSpin=time*(.13+.22*key)+key*37.;
  }else if(k>7.5){
   // 飘带首尾具有真实空间间隔。消隐阈值由高端(1)向低端(0)下移，逐点软溶解。
   float id=aHome.x,s=aHome.y,age=uGather-(1.3+.72*id);
   float life=clamp(age/4.6,0.,1.),angle=id*2.40+s*1.53+.35*sin(life*3.+id);
   float rad=(211.+31.*sin(id+s*3.)+15.*aHome.z)*uWidth;
-  p=viewSpace(vec3(rad*cos(angle)+11.*sin(time*1.1+s*6.),270.+s*136.-455.*life,rad*sin(angle)));
+  p=viewSpace(vec3(rad*cos(angle)+11.*sin(time*1.1+s*6.),270.+s*136.-455.*life,rad*sin(angle))*vec3(.36,.405,.36));
   float boundary=1.16-1.34*smoothstep(.24,1.,life);
   vAlpha*=smoothstep(0.,.20,age)*(1.-smoothstep(boundary-.09,boundary+.06,s))*.76;
   vAlpha*=1.-smoothstep(.88,1.,life);
  }else{
   vec3 seed=aSeed;seed.xz=rot(.36*sin(time*.52))*seed.xz;seed.y+=2.*sin(time*1.2);seed*=1.+.24*uPulse-.10*uCharge;
   if(uMode<.5){p=seed;size=tag<.5?1.54:tag<1.5?1.86:1.63;
-   vColor=tag<.5?mix(uBody,uStar,.12+.40*aRandom.z):tag<1.5?mix(uBody,uBand,.36):mix(vec3(.49,.23,.11),uBand,.38);
+   vColor=tag<.5?mix(vec3(.35,.77,.49),uStar,.12+.32*aRandom.z):tag<1.5?mix(uBody,uBand,.36):mix(vec3(.49,.23,.11),uBand,.38);
    vAlpha*=tag<.5?.77:.69;
   }else{
-   vec3 dest=aHome;dest.xz*=uWidth;if(k==1.||k==2.||k==5.)dest.xz*=mix(1.30,1.,smoothstep(.5,1.25,uAspect));
+   vec3 dest=aHome*vec3(.36,.405,.36);if(k==4.)dest.xz=aHome.xz;
    if(k==4.){float r=length(aHome.xz)/400.,wave=fract(r+time*.18);float peak=1.-smoothstep(.0,.18,abs(wave-.5));
     dest.xz*=1.-.020*peak;vAlpha*=.67+.32*peak+.1*sin(atan(aHome.x,aHome.z)*4.-time*1.5);}
-   vec3 off=aOffset;off.xz*=max(.79,uWidth);
+   vec3 off=aOffset*vec3(.36,.405,.36);
    vec3 home=viewSpace(dest+off);
    if(k==7.){p=uGuide;vec3 star=aOffset;star.xz=rot(.24*sin(time*.8))*star.xz;
-    float burst=smoothstep(0.,.5,uAge);p+=star*(.95+.055*sin(2.*time))*burst*(1.-.22*smoothstep(5.,8.4,uGather)*step(1.5,uMode));
+    float burst=smoothstep(0.,.5,uAge);p+=star*(.95+.055*sin(2.*time))*burst*(1.-.69*smoothstep(5.,8.4,uGather)*step(1.5,uMode));
     vAlpha*=.90+.10*sin(time*2.7);vColor=mix(uStar,vec3(1.,.97,.88),.33);size*=1.50;
    }else if(uMode>2.5){p=home;}
    else{
@@ -240,13 +248,22 @@ void main(){
     }
     if(!object)size=mix(size,2.35+1.9*key,(uMode<1.5?1.:1.-smoothstep(.3,5.8,uGather))*blast);
    }
+   if(k==4.&&uMode>1.5){vAlpha*=(.56+.58*key)*(1.-.56*smoothstep(310.,410.,length(aHome.xz)));vColor=mix(vec3(.87,.64,.54),mix(uStar,vec3(1.,.96,.91),.67),.22+.70*aRandom.z);}
    if(k==1.&&aRandom.y>.967){vShape=uBlossom>.5?2.:(uIce>.5?1.:0.);size+=uBlossom*3.+uIce*2.;}
   }
  }
  if(k>=.5)p-=uAim;
  float d=max(10.,uDist/uZoom-p.z);
- gl_Position=vec4(p.x/(.414214*uAspect),p.y/.414214,0.,d);
- if(pixelSize==0.)pixelSize=size*uHeight/(d*.828428)*(.98+.19*uGlow);
+ gl_Position=vec4(p.x/(.26*uAspect),p.y/.26,0.,d);
+ if(pixelSize==0.)pixelSize=size*uHeight/(d*.52)*(.98+.19*uGlow);
+ if(k>=1.&&uMode>1.5){
+  float settled=uMode>2.5?1.:smoothstep(1.,7.,uGather);
+  float lod=clamp(uHeight/uPixels*min(uAspect,1.67)/770.,.56,1.7);
+  if(k==4.){float cluster=(2.3+4.25*aRandom.z)*lod*uPixels;
+   pixelSize=mix(pixelSize,cluster,settled);if(settled>.5){vShape=3.;vSpin=key*31.;}}
+  else if(k<7.)pixelSize*=mix(1.,k==2.?1.29:.57,settled);
+  else if(k==7.)pixelSize*=mix(1.,.69,settled);
+ }
  gl_PointSize=clamp(pixelSize,1.,16.*uPixels);
  vAlpha*=uFade*(.64+.36*uGlow);
 }`;
@@ -258,7 +275,13 @@ void main(){
  vec2 uv=2.*gl_PointCoord-1.;float rr=dot(uv,uv);if(rr>1.||vAlpha<.002)discard;
  float soft=max(0.,1.-rr),halo=soft*soft*soft,core=max(0.,1.-4.5*rr);core*=core;
  vec3 color=mix(vColor,vec3(1.),.36*core);float intensity=.25*halo+.74*core;
- if(vShape>.5){float co=cos(vSpin),si=sin(vSpin);vec2 p=mat2(co,si,-si,co)*uv;
+ if(vShape>2.5){
+  // 亚像素星尘团有三个不同亮度的晶核，中间保留黑隙。
+  vec2 grain=uv*vec2(sign(fract(vSpin*.79)-.5),sign(fract(vSpin*.37)-.5));
+  vec2 a=grain-vec2(-.37,.18),b=grain-vec2(.34,-.31),c=grain-vec2(.31,.47);
+  float g=max(0.,1.-5.7*dot(a,a)),j=max(0.,1.-7.5*dot(b,b)),l=max(0.,1.-10.*dot(c,c));
+  intensity=.13*halo+.99*g+.78*j+.64*l;
+ }else if(vShape>.5){float co=cos(vSpin),si=sin(vSpin);vec2 p=mat2(co,si,-si,co)*uv;
   if(vShape<1.5){
    // 把三个 60° 晶轴折叠到同一正半轴。分叉纹理和柔光全部使用多项式衰减。
    p=abs(p);if(p.y>.57735*p.x)p=abs(vec2(.5*p.x+.866025*p.y,.866025*p.x-.5*p.y));
@@ -302,9 +325,9 @@ let backend,pixelBudget=1.35,frameSum=0,frameSamples=0,slowWindows=0,fastWindows
 function resize(){
  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,pixelBudget);state.uAspect=w/h;state.uPixels=dpr;state.uHeight=h*dpr;
  // 45° 透视视场；分别按高度和宽度拟合，纵向留白约 15%，并为近侧底环预留透视余量。
- state.uWidth=Math.min(1,1.06*state.uAspect);
- cameraFar=Math.max(1300,400*state.uWidth/(.414214*state.uAspect*.86)+230);
- const q=.70*.414214*Math.min(1,state.uAspect);state.uRadius=q*state.uDist/Math.sqrt(1+q*q);
+ state.uWidth=1;
+ cameraFar=850/(.52*Math.min(state.uAspect,1.67)) + 85;
+ const q=.70*.26*Math.min(1,state.uAspect);state.uRadius=q*state.uDist/Math.sqrt(1+q*q);
  backend?.resize(Math.round(w*dpr),Math.round(h*dpr));
 }
 let initialized=false;
@@ -324,13 +347,13 @@ function floatingStar(){const a=clock*.089,r=state.uRadius,travel=1-Math.exp(-st
 function guide(){
  if(phase==='cloud')return floatingStar();
  if(phase!=='gather'&&phase!=='tree')return zero;
- const t=clock-joinAt,ground=view(0,-238,0);
+ const t=clock-joinAt,ground=view(0,-238*.405,0);
  if(t<.94)return line(capturedStar,ground,smooth(t/.94));
- const rise=smooth((t-1.47)/6.94),radius=170*state.uWidth*(1-rise)*smooth((t-.94)/.8);
- return view(radius*Math.cos(rise*TA*2.15),-238+535*rise,radius*Math.sin(rise*TA*2.15))
+ const rise=smooth((t-1.47)/6.94),radius=170*.36*(1-rise)*smooth((t-.94)/.8);
+ return view(radius*Math.cos(rise*TA*2.15),(-238+535*rise)*.405,radius*Math.sin(rise*TA*2.15))
 }
 let capturedStar=zero;
-function project(p){const w=canvas.clientWidth,h=canvas.clientHeight,d=state.uDist/state.uZoom-p[2]+state.uAim[2],px=h/(2*.414214*d);
+function project(p){const w=canvas.clientWidth,h=canvas.clientHeight,d=state.uDist/state.uZoom-p[2]+state.uAim[2],px=h/(2*.26*d);
  return {x:w/2+(p[0]-state.uAim[0])*px,y:h/2-(p[1]-state.uAim[1])*px,px}}
 function mark(n){$('progress').setAttribute('aria-label',n+'/3');Array.from($('progress').children).forEach((el,i)=>el.classList.toggle('on',i<n))}
 let sound=true,audioCtx,blessUntil=0;
@@ -388,9 +411,9 @@ function frame(now){
  angle+=dt*settings.speed*(phase==='cloud'?.09:.22);state.uYaw=angle+orbit;state.uZoom+=(zoom-state.uZoom)*blend;
  state.uTime=clock;state.uAge=Math.max(0,clock-bangAt);state.uGather=Math.max(0,clock-joinAt);
  const camera=state.uMode===0?0:smooth(state.uAge/1.45);
- const seedDist=Math.max(510,110/(.414214*state.uAspect));
- state.uDist=seedDist+(cameraFar-seedDist)*camera;state.uTilt=camera*.681;
- const q=.705*.414214*Math.min(1,state.uAspect);state.uRadius=q*state.uDist/Math.sqrt(1+q*q);
+ const seedDist=Math.max(812,110/(.26*state.uAspect));
+ state.uDist=seedDist+(cameraFar-seedDist)*camera;state.uTilt=camera*.40724;
+ const q=.705*.26*Math.min(1,state.uAspect);state.uRadius=q*state.uDist/Math.sqrt(1+q*q);
  state.uGuide=guide();
  // 追踪五角星，同时保留主体的构图空间。星星和点击测试使用同一个相机/投影。
  for(let i=0;i<3;i++){const follow=i===1?.25:.33;state.uAim[i]+=(state.uGuide[i]*follow-state.uAim[i])*(1-Math.exp(-dt*2.7))}
