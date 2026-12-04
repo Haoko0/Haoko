@@ -103,10 +103,12 @@ for(let i=0;i<640;i++){
  const t=rand(),a=TA*rand();let pos;
  if(i<270){const h=i%4?t*.48:t,r=(4+13*(1-h)+18*Math.exp(-16*h))*(.88+.13*Math.cos(9*a+3*h));pos=[r*Math.cos(a),-235+478*h,r*Math.sin(a)]}
  else{const j=i%9,angle=j*TA/9+.17*Math.sin(5*t+j)+(i%2?1:-1)*.21*Math.max(0,2*t-1),r=12+(86+24*Math.sin(j))*t;pos=[r*Math.cos(angle),-236+25*(1-t)*(1-t),r*Math.sin(angle)]}
- point(pos,3,4,2.5+1.4*rand());
+ // 单独标记中干；根须沿用原有明暗。
+ if(i<270){pos[0]*=1.12;pos[2]*=1.12;}
+ point(pos,3,4,2.5+1.4*rand(),ball(),zero,zero,i<270?-2:-1);
 }
 // 星轨以细粒而非实线显形。环心、环间隙与外缘各有不同的采样宽度。
-for(let i=0;i<4400;i++){
+for(let i=0;i<3950;i++){
  const j=i%9,a=TA*rand(),grain=(rand()+rand()+rand()-1.5);
  const ridge=29+j*43.7+6*Math.sin(a*2+j*.69);
  const r=Math.min(400,Math.max(12,i%5===0?400*Math.sqrt(rand()):ridge+grain*(12+j*2.7)));
@@ -135,13 +137,23 @@ function ornament(type,j,n){
   if(t<.22){p=[.51*Math.cos(b),-.40+.105*s,.44*Math.sin(b)];ink=7}
   else if(t<.86){const h=(t-.22)/.64,r=.49*(1-h);p=[r*Math.cos(b)+.30*h*h,-.29+.95*h-.33*h*h*h,r*Math.sin(b)];ink=6}
   else{const v=ball();p=[.33+.12*v[0],.33+.12*v[1],.12*v[2]];ink=7}
- }else{ // 六面盒身、立体棱线、穿过顶面的十字丝带和双环蝴蝶结。
-  const u=rand()-.5,v=rand()-.5,sg=j%2?1:-1;
-  if(t<.28){const P=[u,.5*sg,(j%4<2?.5:-.5)];p=face===0?P:face===1?[P[1],P[0],P[2]]:[P[2],P[1],P[0]];ink=6}
-  else if(t<.74){p=face===0?[sg*.5,u,v]:face===1?[u,.5*sg,v]:[u,v,sg*.5];ink=(face===1?Math.min(Math.abs(u),Math.abs(v)):Math.abs(face===0?v:u))<.09?2:6}
-  else if(t<.9){p=face===0?[sg*.5,u,.045*Math.sin(b)]:face===1?[u,.505,.045*Math.sin(b)]:[.045*Math.sin(b),u,sg*.5];ink=2}
-  else{p=[sg*.21*(1-Math.cos(b)),.51+.17*Math.sin(b),.10*Math.sin(2*b)];ink=2}
-  p[1]*=.82;
+ }else{ // 盒棱、盒盖和两道连续的缎带先形成轮廓，少量表面点补充厚度。
+  const u=rand()-.5,side=j%2?1:-1;
+  if(t<.32){
+   const edge=j%12,axis=Math.floor(edge/4),a=(edge%2?1:-1)*.5,b=(edge%4<2?1:-1)*.5;
+   p=axis===0?[u,a,b]:axis===1?[a,u,b]:[a,b,u];ink=6;
+  }else if(t<.54){
+   const stripe=j%4;
+   p=stripe===0?[u,.503,.025*side]:stripe===1?[.025*side,.503,u]:stripe===2?[.025*side,u,side*.503]:[side*.503,u,.025*side];
+   ink=3;
+  }else if(t<.69){
+   const sideFace=j%4;p=sideFace<2?[u,.36,side*.51]:[side*.51,.36,u];ink=2;
+  }else if(t<.87){
+   const arc=TA*(j%2===0?(t-.69)/.18:1-(t-.69)/.18);
+   p=[side*.21*(1-Math.cos(arc)),.52+.22*Math.sin(arc)*Math.sin(arc),.14*Math.sin(arc)];
+   ink=3;
+  }else{p=face===0?[side*.5,u,s-.5]:face===1?[u,.5,s-.5]:[u,s-.5,side*.5];ink=6;}
+  p[1]*=.88;
  }
  return [p,ink];
 }
@@ -149,12 +161,14 @@ function prop(type,center,scale,n,kind,index){
  const a=ball().map(v=>v*.84),key=rand(),face=index*2.40;
  for(let j=0;j<n;j++){const [p,raw]=ornament(type,j,n);const off=[scale*(p[0]*Math.cos(face)+p[2]*Math.sin(face)),scale*p[1],scale*(-p[0]*Math.sin(face)+p[2]*Math.cos(face))];
   const ink=type==='gift'&&raw===6&&index%2?8:raw;
-  point(center,kind,ink,2.6+1.3*rand(),a,off,zero,-1,key);
+  point(center,kind,ink,2.6+1.3*rand(),a,off,zero,type==='gift'?-3:-1,key);
  }
 }
 const ornaments=['cane','sock','bell','gift','bauble'];
 for(let j=0;j<25;j++){const l=j%9,h=l/8,a=j*2.4+.37,r=207*Math.pow(1-l/8.65,.84);
- prop(ornaments[(l+Math.floor(j/9)*2)%5],[r*Math.cos(a),-155+397*h-23*(1-h),r*Math.sin(a)],(1-.44*h)*35,58,5,j)}
+ const type=ornaments[(l+Math.floor(j/9)*2)%5],gift=type==='gift';
+ const radius=r+(gift?12:3);
+ prop(type,[radius*Math.cos(a),-155+397*h-23*(1-h)-(gift?5:0),radius*Math.sin(a)],(1-.38*h)*(gift?59:40),gift?148:58,5,j)}
 const ground=[['gift',-86,50,60],['gift',-129,14,39],['hat',72,83,62],['cane',135,-4,65],['gift',41,-96,51],['cane',-50,-103,45]];
 ground.forEach(([name,x,z,sz],j)=>prop(name,[x,-237+sz*(name==='cane'?.56:.40),z],sz,150,6,j));
 for(let i=0;i<310;i++){const k=i%10,t=rand(),a=k*Math.PI/5+Math.PI/2,r=k%2?15:38,b=a+Math.PI/5,R=k%2?38:15;let p;
@@ -217,6 +231,9 @@ void main(){
    if(k==4.){float r=length(aHome.xz)/400.,wave=fract(r+time*.18);float peak=1.-smoothstep(.0,.18,abs(wave-.5));
     dest.xz*=1.-.020*peak;vAlpha*=.67+.32*peak+.1*sin(atan(aHome.x,aHome.z)*4.-time*1.5);}
    vec3 off=aOffset*vec3(.36,.405,.36);
+   if(k==3.&&tag< -1.5){float trunk=1.-smoothstep(-140.,208.,aHome.y);
+    vColor=mix(vColor,vec3(.82,.56,.34),.38*trunk);size*=1.+.22*trunk;vAlpha*=1.+.09*trunk;}
+   if(k==5.&&tag< -2.5){vColor=mix(vColor,vec3(1.,.95,.79),aMeta.y==3.?.46:.04);size*=1.14;}
    vec3 home=viewSpace(dest+off);
    if(k==7.){p=uGuide;vec3 star=aOffset;star.xz=rot(.24*sin(time*.8))*star.xz;
     float burst=smoothstep(0.,.5,uAge);p+=star*(.95+.055*sin(2.*time))*burst*(1.-.69*smoothstep(5.,8.4,uGather)*step(1.5,uMode));
@@ -231,7 +248,25 @@ void main(){
     float blast=1.-exp(-uAge*(2.45+uForce*.85));
     vec3 origin=tag>=0.?seed:vec3(0.);
     p=mix(origin,floating,blast);vAlpha*=tag>=0.?1.:smoothstep(0.,.24,uAge);
-    if(uMode>1.5){
+    if(uMode>1.5&&k==5.){
+     // 挂件按枝层分批接近星星。中心和局部偏移分开计算，飞行中盒身、丝带、蝴蝶结不会散开。
+     float height=clamp((aHome.y+200.)/465.,0.,1.);
+     float arrival=3.78+4.18*height+.16*key;
+     float age=uGather-(arrival-3.16);
+     float approach=ease(age/.75),dock=ease((age-2.06)/1.10);
+     float progress=clamp((age-.25)/2.75,0.,1.);
+     float phaseAngle=tau*(key+1.26*progress);
+     float orbitRadius=(31.+13.*key)*(1.-.32*dock);
+     vec3 satellite=viewSpace(vec3(cos(phaseAngle)*orbitRadius,8.*sin(phaseAngle+.3)+5.*sin(key*41.),sin(phaseAngle)*orbitRadius));
+     vec3 pivot=mix(viewSpace(core)*blast,uGuide+satellite,approach);
+     pivot=mix(pivot,viewSpace(dest),dock);
+     vec3 flying=local;flying.xz=rot(.40*sin(phaseAngle)*approach*(1.-dock))*flying.xz;
+     vec3 shape=mix(viewSpace(flying)*blast,viewSpace(off),dock);
+     float sway=clamp(age-3.16,0.,.52);
+     float settle=sin(sway*11.)*.065*(1.-ease(sway/.52));
+     shape.xy=rot(settle)*shape.xy;
+     p=pivot+shape;
+    }else if(uMode>1.5){
      float height=clamp((aHome.y+237.)/516.,0.,1.);
      float end=k==4.?1.45+.28*(1.-length(aHome.xz)/400.):k==6.?2.30+.28*key:k==3.?2.23+5.05*height:2.82+5.36*height;
      if(k!=5.&&k!=6.)end+=.25*key;
@@ -261,7 +296,7 @@ void main(){
   float lod=clamp(uHeight/uPixels*min(uAspect,1.67)/770.,.56,1.7);
   if(k==4.){float cluster=(2.3+4.25*aRandom.z)*lod*uPixels;
    pixelSize=mix(pixelSize,cluster,settled);if(settled>.5){vShape=3.;vSpin=key*31.;}}
-  else if(k<7.)pixelSize*=mix(1.,k==2.?1.29:.57,settled);
+  else if(k<7.)pixelSize*=mix(1.,k==2.?1.29:(k==5.&&tag< -2.5?.90:.57),settled);
   else if(k==7.)pixelSize*=mix(1.,.69,settled);
  }
  gl_PointSize=clamp(pixelSize,1.,16.*uPixels);
