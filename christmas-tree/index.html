@@ -112,8 +112,13 @@ const THEMES={'经典翡翠金':['#36db92','#ffbb5d','#ffeab0'],'赛博霓虹紫
 const inputs=['bodyColor','bandColor','starColor'].map($),theme=$('theme');
 Object.keys(THEMES).forEach(name=>theme.add(new Option(name,name)));theme.add(new Option('自定义','custom'));
 function rgb(hex){return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)}
-let targets=[], colors=[];
-function palette(values){inputs.forEach((el,i)=>el.value=values[i]);targets=values.map(rgb);$('sky').style.setProperty('--spark',values[2])}
+let targets=[], colors=[],pinkTarget=0;
+function palette(values){inputs.forEach((el,i)=>el.value=values[i]);targets=values.map(rgb);
+ // 按主色的色相判定粉色，包括预设、玫红和低饱和浅粉。
+ const [r,g,b]=targets[0],chroma=Math.max(r,g,b)-Math.min(r,g,b);
+ const hue=chroma>0?((g-b)/chroma*60+360)%360:0;
+ pinkTarget=theme.value==='烈焰玫瑰粉'||(r>=g&&r>=b&&r>.42&&chroma>.045&&(hue>=308||hue<=9)&&b>=g*.86)?1:0;
+ $('sky').style.setProperty('--spark',values[2])}
 theme.onchange=()=>{if(THEMES[theme.value])palette(THEMES[theme.value])};
 inputs.forEach(el=>el.oninput=()=>{theme.value='custom';palette(inputs.map(x=>x.value))});
 palette(Object.values(THEMES)[0]);colors=targets.map(x=>x.slice());
@@ -131,17 +136,21 @@ const seeds=[];const treeCount=7000;
 for(let i=0;i<treeCount;i++){
  const q=[rnd(),rnd(),rnd(),rnd()], a=TA*rnd();let x,y,z,kind,size;
  if(i<4800){ // 重叠的松枝层，外围针叶下垂，内层保留纵深。
-  const level=Math.floor(rnd()*11),s=rnd(),h=(level+s)/11;
-  const fringe=.65+.35*Math.cos(s*Math.PI),lobes=.91+.09*Math.cos(9*a+level*2);
-  const r=2.03*Math.pow(1-h,.77)*fringe*lobes*Math.sqrt(.18+.82*rnd());
-  x=r*Math.cos(a);z=r*Math.sin(a);y=-1.95+4.42*h-.13*r;
-  kind=0;size=2.7+3*rnd();
+  // 每层的枝条共用分枝轴，针叶沿枝轴向两侧展开，层间留出能看见深色背景的空隙。
+  const level=Math.floor(rnd()*11),layer=level/10,reach=Math.sqrt(rnd());
+  const arms=15-Math.floor(layer*7),arm=Math.floor(rnd()*arms);
+  const axis=TA*arm/arms+level*2.39996;
+  const angle=axis+(rnd()-.5)*(.20+.14*reach)+.07*Math.sin(5*reach+arm);
+  const r=.025+2.03*Math.pow(1-level/10.55,.85)*reach;
+  x=r*Math.cos(angle);z=r*Math.sin(angle);
+  y=-1.31+3.77*layer-(.11+.26*(1-layer))*reach*reach+.09*(rnd()-.5);
+  kind=0;size=2.5+2.7*rnd();
  }else if(i<5710){ // 两条错相螺旋，一条金线，一条带有呼吸灯珠。
   const t=rnd(),angle=TA*(3.8*t+(i%2)*.48),r=2.01*Math.pow(1-t,.8)+.035;
-  x=r*Math.cos(angle);z=r*Math.sin(angle);y=-2.03+4.46*t+.024*Math.sin(i);kind=1;size=3+rnd()*2;
+  x=r*Math.cos(angle);z=r*Math.sin(angle);y=-1.65+4.12*t+.024*Math.sin(i);kind=1;size=3+rnd()*2;
  }else if(i<6120){
   const t=rnd(),r=(1.78+.22*rnd())*Math.pow(1-t,.8);
-  x=r*Math.cos(a);z=r*Math.sin(a);y=-1.98+4.39*t;kind=2;size=6+6*rnd();
+  x=r*Math.cos(a);z=r*Math.sin(a);y=-1.62+4.10*t;kind=2;size=6+6*rnd();
  }else if(i<6490){ // 五角立体星：前后棱锥、轮廓与旋转星晕。
   const vertex=k=>{const angle=Math.PI*.5+k*Math.PI/5,r=k%2?.14:.33;return [r*Math.cos(angle),r*Math.sin(angle)]};
   const k=Math.floor(rnd()*10),v=vertex(k),w=vertex(k+1),t=rnd();
@@ -153,6 +162,31 @@ for(let i=0;i<treeCount;i++){
  const seedVisible=i%13===0||kind===3&&i%5===0||kind===4&&i%6===0;
  const data=[x,y,z,kind,size,q,seedVisible?0:-1];add(...data);if(i%28===0)seeds.push(data);
 }
+// 从根盘、树皮到分层的骨干枝，另增 1250 个独立实体点。它们也参与爆炸和逐颗成树。
+for(let i=0;i<1250;i++){
+ const q=[rnd(),rnd(),rnd(),rnd()],t=rnd();let x,y,z,type,size;
+ if(i<520){
+  // 隆起的纵向树皮纹理与锥形树干。树脚加粗，树梢渐细。
+  const h=i%5===0?t:.47*t,theta=TA*q[0],flute=.82+.18*Math.cos(9*theta+h*3);
+  const r=(.036+.14*(1-h)+.17*Math.exp(-h*17))*flute;
+  x=r*Math.cos(theta)+.028*Math.sin(6*h);z=r*Math.sin(theta);y=-2.36+4.62*h;
+  type=6;size=2.2+1.7*q[2];
+ }else if(i<975){
+  // 九条主根沿地表伸展，末端分成两支；近根颈抬高，外端压低至底环之内。
+  const root=i%9,side=Math.floor(i/9)%2?1:-1,fork=Math.max(0,(t-.44)/.56);
+  const angle=TA*root/9+.17*Math.sin(t*4+root)+side*.31*fork;
+  const r=.13+t*(.98+.28*Math.sin(root*2.2))+.035*(q[0]-.5);
+  x=r*Math.cos(angle);z=r*Math.sin(angle);y=-2.37+.27*(1-t)*(1-t)+.045*Math.sin(7*t+root)*t+.024*(q[1]-.5);
+  type=7;size=1.9+1.65*(1-t);
+ }else{
+  // 暖色枝轴连接中干与针叶层，稀疏的铜金色分枝可从层间看见。
+  const level=i%10,arms=15-Math.floor(level*.7),axis=TA*(Math.floor(i/10)%arms)/arms+level*2.39996;
+  const r=.10+1.65*Math.pow(1-level/11,.85)*t;
+  x=r*Math.cos(axis);z=r*Math.sin(axis);y=-1.34+3.77*level/10-.30*t*t;
+  type=8;size=2.1+1.25*q[1];
+ }
+ add(x,y,z,type,size,q,-1);
+}
 for(const data of seeds)for(let j=1;j<=5;j++)add(...data.slice(0,6),j*.036);
 for(let i=0;i<480;i++)add(0,0,0,5,1.4+rnd()*2,[rnd(),rnd(),rnd(),rnd()],0);
 const vertices=new Float32Array(geometry),count=vertices.length/10;
@@ -161,8 +195,8 @@ const vertices=new Float32Array(geometry),count=vertices.length/10;
 const vert=`
 precision highp float;
 attribute vec3 aHome; attribute vec2 aType; attribute vec4 aSeed; attribute float aLag;
-uniform float uTime,uAge,uGather,uMode,uFrom,uYaw,uBaseYaw,uZoom,uPulse,uCharge,uAspect,uDist,uPixels,uHeight,uForce,uFade,uGlow,uFlow;
-uniform vec3 uBody,uBand,uStar; varying vec3 vColor; varying float vAlpha,vStyle;
+uniform float uTime,uAge,uGather,uMode,uFrom,uYaw,uBaseYaw,uZoom,uPulse,uCharge,uAspect,uDist,uPixels,uHeight,uForce,uFade,uGlow,uFlow,uBlossom;
+uniform vec3 uBody,uBand,uStar; varying vec3 vColor; varying float vAlpha,vStyle;varying vec3 vFlower;
 const float tau=6.2831853;
 mat2 turn(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
 float ease(float t){t=clamp(t,0.,1.);return t*t*t*(10.+t*(-15.+6.*t));}
@@ -201,10 +235,12 @@ vec3 cloud(float age,float time,vec3 origin){
 }
 void main(){
  float lag=max(0.,aLag),t=uTime-lag,age=max(0.,uAge-lag),k=aType.x;
+ vFlower=vec3(0.);
  float visible=step(-.5,aLag),alpha=1.,size=aType.y,trail=step(.001,lag);
  vec3 home=model(t,1.,uYaw),seed=sprout(t,uYaw);
  vec3 p=seed;float charge=uPulse;
  vec3 color=k<.5?uBody:(k<1.5?uBand:(k<2.5?mix(uBand,uStar,aSeed.x):k<3.5?uStar:mix(uBody,uBand,.3)));
+ if(k>=6.)color=mix(vec3(.47,.19,.075),uBand,k==8.?.35:.46+.40*aSeed.x);
  if(k==2.)color=mix(color,vec3(1.,.24,.32),aSeed.z*.43);
  if(k==5.){
   p=vec3((aSeed.x-.5)*2.16*uAspect,(aSeed.y-.5)*2.16,0.);p.xy+=.008*vec2(sin(t*.13+aSeed.z*30.),cos(t*.11+aSeed.w*50.));
@@ -253,24 +289,43 @@ void main(){
  if(uMode>.5&&k<.5){float tip=smoothstep(.7,2.47,aHome.y)*gathering;size*=1.-.36*tip;alpha*=1.-.38*tip;}
  if(k==3.)size*=.49;if(k==1.)size*=.71;if(k==2.)size*=.72;
  if(k==3.&&uMode>.5)alpha*=.73;
- float projected=uHeight/(distance*.828428)*.022;
+ // 压低大树针叶的像素直径；根干保留局部明暗，防止相邻树皮粒子熔成实心光柱。
+ if(k>=6.){alpha*=.60+.26*aSeed.y;size*=.86;}
+ if(k==4.)alpha*=.60;
+ float projected=uHeight/(distance*.828428)*.019;
+ // 可见的五瓣剪影主要由枝头大粒子承担，小针叶保留细密的肌理。
+ float blossom=(k==0.||k==2.)?uBlossom*(1.-trail):0.;
+ float hero=k==2.?step(.62,aSeed.x):step(.968,aSeed.y);
+ vFlower=vec3(blossom,t*(.14+.30*aSeed.w)+tau*aSeed.y,hero);
+ size*=1.+blossom*(.02+hero*.93);
  gl_PointSize=clamp(size*projected*(.86+.30*uGlow)*(1.+charge*.7+space*fog)*mix(1.,.70,trail),1.,48.*uPixels);
  vColor=color;vAlpha=alpha*uFade*(.55+.45*uGlow);vStyle=k==2.||k==3.?1.:0.;
 }`;
 const frag=`
-precision mediump float; varying vec3 vColor;varying float vAlpha,vStyle;
+precision mediump float; varying vec3 vColor;varying float vAlpha,vStyle;varying vec3 vFlower;
 void main(){
  vec2 uv=gl_PointCoord*2.-1.;float r=length(uv);if(r>1.||vAlpha<.003)discard;
  float core=exp(-31.*r*r),halo=exp(-5.6*r*r)*(1.-smoothstep(.74,1.,r));
  float ray=vStyle*.11*(exp(-23.*abs(uv.x))+exp(-23.*abs(uv.y)))*(1.-r);
  vec3 light=vColor*(halo*.58+ray)+mix(vColor,vec3(1.),.62)*core;
+ if(vFlower.x>.001){
+  float a=atan(uv.y,uv.x+.00001)+vFlower.y,sector=cos(5.*a);
+  // 单瓣的心形缺口、内瓣粉白过渡和五枚金色花药均由点精灵着色器绘制。
+  float edge=.47+.39*smoothstep(-.90,.96,sector)-.12*smoothstep(.94,1.,sector);
+  float petals=1.-smoothstep(edge-.075,edge+.035,r);
+  float stamen=exp(-95.*(r-.19)*(r-.19))*pow(max(0.,cos(5.*a+.32)),12.);
+  vec3 blush=mix(vec3(.86,.19,.38),vec3(1.,.77,.86),smoothstep(.09,.83,r));
+  vec3 flower=blush*petals*(.54+.35*r)+vec3(1.,.72,.27)*(core*.7+stamen*.72)+vColor*halo*.10;
+  float line=exp(-75.*abs(r-edge));flower*=mix(.18,.54,vFlower.z);flower+=blush*line*.20;
+  light=mix(light,flower,vFlower.x);
+ }
  gl_FragColor=vec4(light*vAlpha,clamp(max(light.r,max(light.g,light.b))*vAlpha,0.,1.));
 }`;
 
 // 两个渲染后端共享交错缓冲、相机投影及加法混合，不需要纹理或外部资源。
 const gl=canvas.getContext('webgl',{alpha:true,antialias:false,depth:false,premultipliedAlpha:true,powerPreference:'high-performance'});
 const layouts=[['aHome',3,0],['aType',2,3],['aSeed',4,5],['aLag',1,9]];
-const state={uTime:0,uAge:0,uGather:0,uMode:0,uFrom:0,uYaw:0,uBaseYaw:0,uZoom:1,uPulse:0,uCharge:0,uAspect:1,uDist:10,uPixels:1,uHeight:800,uForce:1,uFade:1,uGlow:1,uFlow:-1,uBody:colors[0],uBand:colors[1],uStar:colors[2]};
+const state={uTime:0,uAge:0,uGather:0,uMode:0,uFrom:0,uYaw:0,uBaseYaw:0,uZoom:1,uPulse:0,uCharge:0,uAspect:1,uDist:10,uPixels:1,uHeight:800,uForce:1,uFade:1,uGlow:1,uFlow:-1,uBlossom:0,uBody:colors[0],uBand:colors[1],uStar:colors[2]};
 function nativeBackend(){
  function compile(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
  const program=gl.createProgram();gl.attachShader(program,compile(gl.VERTEX_SHADER,vert));gl.attachShader(program,compile(gl.FRAGMENT_SHADER,frag));gl.linkProgram(program);
@@ -362,6 +417,7 @@ function frame(now){
  state.uTime=clock;state.uAge=clock-bangAt;state.uGather=clock-joinAt;
  const p=Math.max(0,clock-pulseAt);state.uPulse=state.uMode===0?Math.sin(Math.min(p/.36,1)*Math.PI)*Math.exp(-p*2):0;
  state.uCharge=state.uMode===0?Math.exp(-Math.pow((p-.34)/.16,2)):0;
+ state.uBlossom+=(pinkTarget-state.uBlossom)*blend;
  state.uGlow+=(Number($('glow').value)-state.uGlow)*blend;
  backend.draw();requestAnimationFrame(frame)
 }
