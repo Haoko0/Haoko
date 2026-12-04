@@ -122,7 +122,7 @@ function palette(values){inputs.forEach((el,i)=>el.value=values[i]);targets=valu
 theme.onchange=()=>{if(THEMES[theme.value])palette(THEMES[theme.value])};
 inputs.forEach(el=>el.oninput=()=>{theme.value='custom';palette(inputs.map(x=>x.value))});
 palette(Object.values(THEMES)[0]);colors=targets.map(x=>x.slice());
-for(const id of ['speed','glow','force']){const el=$(id),update=()=>el.nextElementSibling.value=Number(el.value).toFixed(2);el.oninput=update;update()}
+const settings={};for(const id of ['speed','glow','force']){const el=$(id),update=()=>{settings[id]=Number(el.value);el.nextElementSibling.value=settings[id].toFixed(2)};el.oninput=update;update()}
 function panel(open){$('panel').hidden=!open;$('palette').setAttribute('aria-expanded',String(open))}
 $('palette').onclick=()=>panel($('panel').hidden);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){panel(false);$('palette').focus()}});
@@ -189,7 +189,14 @@ for(let i=0;i<1250;i++){
 }
 for(const data of seeds)for(let j=1;j<=5;j++)add(...data.slice(0,6),j*.036);
 for(let i=0;i<480;i++)add(0,0,0,5,1.4+rnd()*2,[rnd(),rnd(),rnd(),rnd()],0);
-const vertices=new Float32Array(geometry),count=vertices.length/10;
+// 缓冲按远星、幼苗可见点、其余实体、拖尾排列；状态变化仅调整一次 draw 的顶点数。
+const count=geometry.length/10,groups=[[],[],[],[]];
+for(let i=0;i<count;i++){const n=i*10;groups[geometry[n+3]===5?0:geometry[n+9]>0?3:geometry[n+9]===0?1:2].push(n)}
+const seedCount=groups[0].length+groups[1].length,solidCount=seedCount+groups[2].length;
+const vertices=new Float32Array(geometry.length);let cursor=0;
+for(const group of groups)for(const start of group)for(let j=0;j<10;j++)vertices[cursor++]=geometry[start+j];
+geometry.length=0;
+function visibleCount(){return state.uMode===0?seedCount:state.uMode===3||(state.uMode===1&&state.uAge>2.9)?solidCount:count}
 
 // 所有阶段在顶点着色器中计算。星海服从指数阻尼，成树用五次缓动消除首尾速度突变。
 const vert=`
@@ -237,7 +244,7 @@ void main(){
  float lag=max(0.,aLag),t=uTime-lag,age=max(0.,uAge-lag),k=aType.x;
  vFlower=vec3(0.);
  float visible=step(-.5,aLag),alpha=1.,size=aType.y,trail=step(.001,lag);
- vec3 home=model(t,1.,uYaw),seed=sprout(t,uYaw);
+ vec3 home=vec3(0.),seed=vec3(0.);if(uMode<.5)seed=sprout(t,uYaw);if(uMode>1.5)home=model(t,1.,uYaw);
  vec3 p=seed;float charge=uPulse;
  vec3 color=k<.5?uBody:(k<1.5?uBand:(k<2.5?mix(uBand,uStar,aSeed.x):k<3.5?uStar:mix(uBody,uBand,.3)));
  if(k>=6.)color=mix(vec3(.47,.19,.075),uBand,k==8.?.35:.46+.40*aSeed.x);
@@ -305,9 +312,9 @@ const frag=`
 precision mediump float; varying vec3 vColor;varying float vAlpha,vStyle;varying vec3 vFlower;
 void main(){
  vec2 uv=gl_PointCoord*2.-1.;float r=length(uv);if(r>1.||vAlpha<.003)discard;
- float core=exp(-31.*r*r),halo=exp(-5.6*r*r)*(1.-smoothstep(.74,1.,r));
+ float core=exp(-42.*r*r),halo=exp(-8.1*r*r)*(1.-smoothstep(.74,1.,r));
  float ray=vStyle*.11*(exp(-23.*abs(uv.x))+exp(-23.*abs(uv.y)))*(1.-r);
- vec3 light=vColor*(halo*.58+ray)+mix(vColor,vec3(1.),.62)*core;
+ vec3 light=vColor*(halo*.44+ray)+mix(vColor,vec3(1.),.45)*core;
  if(vFlower.x>.001){
   float a=atan(uv.y,uv.x+.00001)+vFlower.y,sector=cos(5.*a);
   // 单瓣的心形缺口、内瓣粉白过渡和五枚金色花药均由点精灵着色器绘制。
@@ -319,7 +326,11 @@ void main(){
   float line=exp(-75.*abs(r-edge));flower*=mix(.18,.54,vFlower.z);flower+=blush*line*.20;
   light=mix(light,flower,vFlower.x);
  }
- gl_FragColor=vec4(light*vAlpha,clamp(max(light.r,max(light.g,light.b))*vAlpha,0.,1.));
+ // 预乘透明度限制重叠能量：背景保留暗隙，许多相邻粒子也不会叠成白斑。
+ float peak=max(.0001,max(light.r,max(light.g,light.b)));
+ float coverage=1.-exp(-1.65*peak*vAlpha);
+ vec3 tint=min(light/peak,vec3(1.))*.96;
+ gl_FragColor=vec4(tint*coverage,coverage);
 }`;
 
 // 两个渲染后端共享交错缓冲、相机投影及加法混合，不需要纹理或外部资源。
@@ -333,8 +344,8 @@ function nativeBackend(){
  gl.useProgram(program);const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
  for(const [name,n,offset] of layouts){const loc=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,n,gl.FLOAT,false,40,offset*4)}
  const locations=Object.entries(state).map(([name,value])=>[name,gl.getUniformLocation(program,name),Array.isArray(value)]);
- gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.clearColor(0,0,0,0);
- return {resize(w,h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)},draw(){gl.clear(gl.COLOR_BUFFER_BIT);for(const [name,loc,vec] of locations){if(vec)gl.uniform3fv(loc,state[name]);else gl.uniform1f(loc,state[name])}gl.drawArrays(gl.POINTS,0,count)}};
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);
+ return {resize(w,h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)},draw(){gl.clear(gl.COLOR_BUFFER_BIT);for(const [name,loc,vec] of locations){if(vec)gl.uniform3fv(loc,state[name]);else gl.uniform1f(loc,state[name])}gl.drawArrays(gl.POINTS,0,visibleCount())}};
 }
 function threeBackend(){
  const T=window.THREE,renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:false});
@@ -343,14 +354,14 @@ function threeBackend(){
  for(const [name,n,offset] of layouts)geo.setAttribute(name,new T.InterleavedBufferAttribute(buffer,n,offset));
  geo.setAttribute('position',geo.getAttribute('aHome'));geo.setDrawRange(0,count);
  const uniforms={};for(const key in state)uniforms[key]={value:state[key]};
- const material=new T.RawShaderMaterial({uniforms,vertexShader:vert,fragmentShader:frag,transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendEquation:T.AddEquation,depthTest:false,depthWrite:false});
+ const material=new T.RawShaderMaterial({uniforms,vertexShader:vert,fragmentShader:frag,transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendEquation:T.AddEquation,depthTest:false,depthWrite:false});
  const points=new T.Points(geo,material);points.frustumCulled=false;scene.add(points);
- return {resize(w,h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()},draw(){for(const key in state)uniforms[key].value=state[key];camera.position.z=state.uDist/state.uZoom;renderer.render(scene,camera)}};
+ return {resize(w,h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()},draw(){geo.setDrawRange(0,visibleCount());for(const key in state)uniforms[key].value=state[key];camera.position.z=state.uDist/state.uZoom;renderer.render(scene,camera)}};
 }
-let backend;
+let backend,pixelBudget=2,frameSum=0,frameSamples=0,slowWindows=0,fastWindows=0;
 function resize(){
  drawCosmos();
- const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);state.uAspect=w/h;state.uPixels=dpr;state.uHeight=h*dpr;
+ const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,pixelBudget);state.uAspect=w/h;state.uPixels=dpr;state.uHeight=h*dpr;
  // 45° 透视视场；分别按高度和宽度拟合，纵向留白约 15%，并为近侧底环预留透视余量。
  state.uDist=Math.max(2.88/(.414214*.71)+.26,2.30*Math.min(1,state.uAspect*1.73)/(.414214*state.uAspect*.88)+.48);
  backend?.resize(Math.round(w*dpr),Math.round(h*dpr));
@@ -373,7 +384,7 @@ function caption(title,hint,step,fade=true){
  if(fade)hintTimer=setTimeout(()=>$('hint').classList.add('dim'),5000);
 }
 function explode(fromTree){
- phase='cloud';bangAt=clock;state.uBaseYaw=state.uYaw;state.uFrom=fromTree?1:0;state.uMode=1;state.uForce=Number($('force').value);zoom=1;
+ phase='cloud';bangAt=clock;state.uBaseYaw=state.uYaw;state.uFrom=fromTree?1:0;state.uMode=1;state.uForce=settings.force;zoom=1;
  const ring=$('shock');ring.style.animation='none';void ring.offsetWidth;ring.style.animation='shock 1.05s ease-out';
  caption('星云漫游','选择流向，或轻触星海开始汇聚',1);
 }
@@ -402,7 +413,19 @@ canvas.onpointermove=e=>{const p=fingers.get(e.pointerId);if(!p)return;const dx=
 function release(e,cancel){if(!fingers.has(e.pointerId))return;fingers.delete(e.pointerId);if(!fingers.size&&!multi&&!swipe&&!cancel)act()}
 canvas.onpointerup=e=>release(e,false);canvas.onpointercancel=e=>release(e,true);canvas.onlostpointercapture=e=>release(e,true);
 canvas.addEventListener('wheel',e=>{e.preventDefault();if(phase==='tree')zoom=Math.max(.65,Math.min(1.16,zoom*Math.exp(-e.deltaY*.001)))},{passive:false});
+// 持续测量前台帧间隔；卡顿连续出现才降低像素密度，回升采用更长窗口以避免反复重分配。
+function tuneResolution(ms){
+ if(document.hidden||ms<=0||ms>180)return;
+ frameSum+=ms;frameSamples++;if(frameSamples<45)return;
+ const mean=frameSum/frameSamples;frameSum=0;frameSamples=0;
+ slowWindows=mean>20.5?slowWindows+1:0;fastWindows=mean<17.4?fastWindows+1:0;
+ let next=state.uPixels;
+ if(slowWindows>=2){next=Math.max(.85,state.uPixels-.20);slowWindows=0}
+ else if(fastWindows>=8){next=Math.min(devicePixelRatio||1,2,state.uPixels+.12);fastWindows=0}
+ if(Math.abs(next-state.uPixels)>.01){pixelBudget=next;resize()}
+}
 function frame(now){
+ if(last)tuneResolution(now-last);
  const dt=last?Math.min((now-last)/1000,.06):0;last=now;clock+=dt;
  if(phase==='ignition'&&clock-pulseAt>.26)explode(false);
  if(phase==='gather'&&clock-joinAt>=7.8){phase='tree';state.uMode=3;caption('星光圣诞树','滑动旋转 · 双指缩放 · 轻触再引爆',2)}
@@ -413,12 +436,12 @@ function frame(now){
  }
  const blend=1-Math.exp(-dt*7);
  colors.forEach((c,i)=>c.forEach((v,j)=>c[j]+=(targets[i][j]-v)*blend));
- angle+=dt*Number($('speed').value)*.33;state.uYaw+=(angle+drag-state.uYaw)*blend;state.uZoom+=(zoom-state.uZoom)*blend;
+ angle+=dt*settings.speed*.33;state.uYaw+=(angle+drag-state.uYaw)*blend;state.uZoom+=(zoom-state.uZoom)*blend;
  state.uTime=clock;state.uAge=clock-bangAt;state.uGather=clock-joinAt;
  const p=Math.max(0,clock-pulseAt);state.uPulse=state.uMode===0?Math.sin(Math.min(p/.36,1)*Math.PI)*Math.exp(-p*2):0;
  state.uCharge=state.uMode===0?Math.exp(-Math.pow((p-.34)/.16,2)):0;
  state.uBlossom+=(pinkTarget-state.uBlossom)*blend;
- state.uGlow+=(Number($('glow').value)-state.uGlow)*blend;
+ state.uGlow+=(settings.glow-state.uGlow)*blend;
  backend.draw();requestAnimationFrame(frame)
 }
 // 给已缓存的 CDN 脚本优先使用机会；慢网或双击离线文件时立即走自带渲染器。
