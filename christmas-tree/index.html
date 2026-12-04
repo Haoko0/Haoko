@@ -9,7 +9,7 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none}
 body{color:#e7eee5;background:#040a0b;font:15px/1.45 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
 #sky{position:relative;isolation:isolate;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 56% 49%,#14332b88 0,transparent 45%),radial-gradient(ellipse at 9% 18%,#142b324f,transparent 50%),linear-gradient(140deg,#071114,#070e10 63%,#0c1919)}
-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:none}
+#cosmos{pointer-events:none}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:none}
 button,select,input{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid #b4e8bb;outline-offset:3px}
 header{position:absolute;top:max(24px,env(safe-area-inset-top));left:clamp(20px,4vw,64px);display:flex;align-items:center;gap:13px;pointer-events:none}
 .mark{width:33px;height:43px;color:#e2c98c}h1{font-family:Georgia,"Songti SC",SimSun,serif;font-size:clamp(24px,3vw,38px);letter-spacing:.18em;font-weight:500;line-height:1;margin:0}
@@ -29,6 +29,7 @@ input[type=range]{width:48%;accent-color:#b9d8af;touch-action:none}output{font:1
 </style>
 </head>
 <body><main id="sky">
+<canvas id="cosmos" aria-hidden="true"></canvas>
 <canvas id="view" tabindex="0" aria-label="交互式粒子圣诞树。点击或按空格蓄力，第三次引爆星云，再次点击汇聚成树。"></canvas>
 <div id="shock"></div>
 <header><svg class="mark" aria-hidden="true" viewBox="0 0 36 48" fill="none" stroke="currentColor"><path d="m18 2 1.4 4.6L24 8l-4.6 1.5L18 14l-1.4-4.5L12 8l4.6-1.4zM18 15 7 32l11-5 11 5zM11 32 3 42l15-6 15 6-8-10M18 28v18"/></svg><h1>圣诞树</h1></header>
@@ -46,6 +47,67 @@ input[type=range]{width:48%;accent-color:#b9d8af;touch-action:none}output{font:1
 <script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('view'), TAU=Math.PI*2;
+
+// 星云画在单独的缓存画布上。多尺度噪声形成发光气体与遮光尘带，不占用动画帧的 GPU 绘制次数。
+const cosmos=$('cosmos'),space=cosmos.getContext('2d');
+const noiseGrid=new Float32Array(128*128);let cosmicSeed=84599;
+function spaceRandom(){cosmicSeed=(Math.imul(1664525,cosmicSeed)+1013904223)>>>0;return cosmicSeed/4294967296}
+for(let i=0;i<noiseGrid.length;i++)noiseGrid[i]=spaceRandom();
+function noise(x,y){
+ const ix=Math.floor(x),iy=Math.floor(y);let fx=x-ix,fy=y-iy;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
+ const a=(iy&127)*128,b=((iy+1)&127)*128,l=ix&127,r=(ix+1)&127;
+ return (noiseGrid[a+l]*(1-fx)+noiseGrid[a+r]*fx)*(1-fy)+(noiseGrid[b+l]*(1-fx)+noiseGrid[b+r]*fx)*fy;
+}
+function gas(x,y){return .54*noise(x,y)+.26*noise(2.13*x+11,2.13*y+7)+.13*noise(4.34*x,4.34*y+43)+.07*noise(9.3*x+2,9.3*y+3)}
+let previousSky='';
+function drawCosmos(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,key=w+'x'+h;if(previousSky===key||!space)return;previousSky=key;
+ const scale=Math.min(1.45,1350/Math.max(w,h)),W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale));
+ cosmos.width=W;cosmos.height=H;
+ const dust=document.createElement('canvas');dust.width=Math.min(W,580);dust.height=Math.max(1,Math.round(dust.width*H/W));
+ const ctx=dust.getContext('2d'),im=ctx.createImageData(dust.width,dust.height),pixels=im.data;
+ const aspect=W/H;
+ for(let j=0,pos=0;j<dust.height;j++)for(let i=0;i<dust.width;i++,pos+=4){
+  const x=i/dust.width,y=j/dust.height,U=x*Math.max(.75,aspect)*4.8,V=y*4.8;
+  const warp=gas(U+34,V+29),turb=gas(U*2.5+warp*3,V*2.5+warp*2);
+  const axis=y-(.72-.58*x+.16*Math.sin(x*5.4+.8))+.22*(warp-.50);
+  const band=Math.exp(-axis*axis/.017),outer=Math.exp(-axis*axis/.080);
+  const glow=Math.pow(Math.max(0,2.12*turb-.60),2)*band;
+  const lane=1-.83*Math.exp(-Math.pow((axis+.11*(turb-.5)+.019)/.017,2));
+  const violet=.5+.5*Math.sin(4.9*x+4.3*warp-1.15),veil=outer*(.18+.74*warp);
+  const haze=glow*lane;
+  pixels[pos]=4+9*veil+(27+59*violet)*haze;
+  pixels[pos+1]=8+12*veil+(51-18*violet)*haze;
+  pixels[pos+2]=17+23*veil+(65+25*violet)*haze;
+  pixels[pos+3]=255;
+ }
+ ctx.putImageData(im,0,0);space.drawImage(dust,0,0,W,H);
+ // 银河里密布远星；近景只有少数亮星出现衍射芒，使尺度更容易辨认。
+ cosmicSeed=128883;
+ for(let i=0;i<2300;i++){
+  const x=spaceRandom(),y=spaceRandom(),r=spaceRandom(),warm=spaceRandom()>.76;
+  const opacity=.12+.49*spaceRandom(),rad=(.23+.72*r*r*r)*scale;
+  space.fillStyle=warm?'rgba(255,219,174,'+opacity+')':'rgba(186,216,255,'+opacity+')';
+  space.beginPath();space.arc(x*W,y*H,rad,0,TAU);space.fill();
+  if(r>.995){const cx=x*W,cy=y*H,radius=(5+4*spaceRandom())*scale;
+   const halo=space.createRadialGradient(cx,cy,0,cx,cy,radius);halo.addColorStop(0,'#d4efffc9');halo.addColorStop(.16,'#81b9e056');halo.addColorStop(1,'#71adf300');space.fillStyle=halo;space.fillRect(cx-radius,cy-radius,radius*2,radius*2);
+   space.strokeStyle='#c5ddff72';space.lineWidth=.48*scale;space.beginPath();space.moveTo(cx-radius*.62,cy);space.lineTo(cx+radius*.62,cy);space.moveTo(cx,cy-radius*.84);space.lineTo(cx,cy+radius*.84);space.stroke();
+  }
+ }
+ // 斜置行星环先画远半环，再画被照亮的球面，最后叠近半环。
+ const R=Math.min(W*.043,H*.033),cx=W*.825,cy=H*.23;
+ space.save();space.translate(cx,cy);space.rotate(-.37);
+ const aura=space.createRadialGradient(0,0,R*.7,0,0,R*1.7);
+ aura.addColorStop(0,'#90b7db3a');aura.addColorStop(1,'#659cea00');space.fillStyle=aura;space.fillRect(-2*R,-2*R,4*R,4*R);
+ function rings(a,b){for(let n=0;n<11;n++){space.beginPath();space.ellipse(0,0,R*(1.36+.065*n),R*(.32+.013*n),0,a,b);space.strokeStyle='rgba(196,187,186,'+(.12+.29*(.5+.5*Math.cos(n*1.6)))+')';space.lineWidth=Math.max(.45,R*.032);space.stroke()}}
+ rings(Math.PI,TAU);
+ space.save();space.beginPath();space.arc(0,0,R,0,TAU);space.clip();
+ const globe=space.createRadialGradient(-R*.64,-R*.68,.5,-R*.40,-R*.48,1.68*R);
+ globe.addColorStop(0,'#e2d8cb');globe.addColorStop(.27,'#a99da0');globe.addColorStop(.44,'#625e73');globe.addColorStop(.68,'#292e48');globe.addColorStop(.82,'#11172c');globe.addColorStop(1,'#080e1e');space.fillStyle=globe;space.fillRect(-R,-R,2*R,2*R);
+ for(let n=0;n<19;n++){const y=R*(n/9-1);space.beginPath();space.moveTo(-R,y);space.quadraticCurveTo(0,y+.24*R,R,y);space.strokeStyle=n%3?'#dbc6bb13':'#15193226';space.lineWidth=R*(.024+.02*(n%3));space.stroke()}
+ space.restore();rings(0,Math.PI);space.restore();
+}
+
 const THEMES={'经典翡翠金':['#36db92','#ffbb5d','#ffeab0'],'赛博霓虹紫':['#9b55ff','#ff51cc','#60ffff'],'冰雪极光蓝':['#28bfed','#79ffd0','#e1f5ff'],'烈焰玫瑰粉':['#ef447a','#ff966a','#ffe4b9'],'黑金奢华':['#807348','#dca849','#fff1c0']};
 const inputs=['bodyColor','bandColor','starColor'].map($),theme=$('theme');
 Object.keys(THEMES).forEach(name=>theme.add(new Option(name,name)));theme.add(new Option('自定义','custom'));
@@ -232,6 +294,7 @@ function threeBackend(){
 }
 let backend;
 function resize(){
+ drawCosmos();
  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);state.uAspect=w/h;state.uPixels=dpr;state.uHeight=h*dpr;
  // 45° 透视视场；分别按高度和宽度拟合，纵向留白约 15%，并为近侧底环预留透视余量。
  state.uDist=Math.max(2.88/(.414214*.71)+.26,2.30*Math.min(1,state.uAspect*1.73)/(.414214*state.uAspect*.88)+.48);
