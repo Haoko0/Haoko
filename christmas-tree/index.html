@@ -8,16 +8,14 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none}
 body{color:#e7eee5;background:#040a0b;font:15px/1.45 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
-#sky{position:relative;isolation:isolate;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 56% 49%,#14332b88 0,transparent 45%),radial-gradient(ellipse at 9% 18%,#142b324f,transparent 50%),linear-gradient(140deg,#071114,#070e10 63%,#0c1919)}
-#cosmos{pointer-events:none}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:none}
+#sky{position:relative;isolation:isolate;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 50% 62%,#0a141a 0%,#050a10 52%,#020509 100%)}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:none}
 button,select,input{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid #b4e8bb;outline-offset:3px}
 #palette{position:absolute;top:max(22px,env(safe-area-inset-top));right:clamp(20px,4vw,64px);width:46px;height:46px;border:1px solid #abbcaf54;border-radius:50%;background:#162320a6;display:grid;place-items:center;backdrop-filter:blur(16px)}
 #panel{position:absolute;z-index:3;top:max(81px,calc(env(safe-area-inset-top) + 57px));right:clamp(14px,4vw,64px);width:min(320px,calc(100vw - 28px));max-height:calc(100dvh - 100px);overflow:auto;overscroll-behavior:contain;padding:18px 20px;border:1px solid #97b2a84d;border-radius:18px;background:#101e1df5;box-shadow:0 16px 60px #0009;backdrop-filter:blur(22px);color-scheme:dark;touch-action:pan-y}
 .line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;font-size:14px}select{border:1px solid #8caaa455;background:#1c302e;padding:6px;border-radius:7px}
 .pickers{display:flex;gap:8px;margin:16px 0}.pickers label{flex:1;font-size:13px;color:#c1cfca}.pickers input{display:block;width:100%;height:30px;margin-top:5px;padding:1px;border:1px solid #68847c;border-radius:6px;background:transparent;cursor:pointer}
 input[type=range]{width:48%;accent-color:#b9d8af;touch-action:none}output{font:12px monospace;min-width:31px;text-align:right}
-#shock{position:absolute;pointer-events:none;top:50%;left:50%;width:13vmin;aspect-ratio:1;border-radius:50%;border:2px solid var(--spark,#ffd988);opacity:0}
-@keyframes shock{0%{opacity:.8;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(13)}}
 @media(max-height:480px){#palette{top:10px}#panel{top:62px;max-height:calc(100dvh - 68px)}}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #panel{width:min(252px,calc(100vw - 28px));padding:17px 16px}.swatches,.actions,.actions>div{display:flex;align-items:center;justify-content:space-between;gap:7px}.swatch{min-width:29px;height:29px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));border:3px solid #18211f}.swatch[aria-pressed=true]{outline:1px solid #e2e7d9}
@@ -25,9 +23,8 @@ input[type=range]{width:48%;accent-color:#b9d8af;touch-action:none}output{font:1
 </style>
 </head>
 <body><main id="sky">
-<canvas id="cosmos" aria-hidden="true"></canvas>
 <canvas id="view" tabindex="0" aria-label="交互式粒子圣诞树。点击或按空格蓄力，第三次引爆星云，再次点击汇聚成树。"></canvas>
-<div id="shock"></div>
+
 
 <button id="palette" type="button" aria-label="调色面板" aria-expanded="false" aria-controls="panel"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 3C6.7 3 3 6.7 3 12s4 9 8.5 9c2 0 3-1.3 2.2-3-.7-1.7.3-3.2 2-3.2H18c2.1 0 3-1.6 3-3.7C21 6.9 17.1 3 12 3Z"/><circle cx="7.4" cy="11.3" r="1"/><circle cx="10.2" cy="7.6" r="1"/><circle cx="15" cy="7.7" r="1"/></svg></button>
 <section id="panel" hidden aria-label="调色面板">
@@ -44,66 +41,6 @@ input[type=range]{width:48%;accent-color:#b9d8af;touch-action:none}output{font:1
 <script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('view'), TAU=Math.PI*2;
-
-// 星云画在单独的缓存画布上。多尺度噪声形成发光气体与遮光尘带，不占用动画帧的 GPU 绘制次数。
-const cosmos=$('cosmos'),space=cosmos.getContext('2d');
-const noiseGrid=new Float32Array(128*128);let cosmicSeed=84599;
-function spaceRandom(){cosmicSeed=(Math.imul(1664525,cosmicSeed)+1013904223)>>>0;return cosmicSeed/4294967296}
-for(let i=0;i<noiseGrid.length;i++)noiseGrid[i]=spaceRandom();
-function noise(x,y){
- const ix=Math.floor(x),iy=Math.floor(y);let fx=x-ix,fy=y-iy;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
- const a=(iy&127)*128,b=((iy+1)&127)*128,l=ix&127,r=(ix+1)&127;
- return (noiseGrid[a+l]*(1-fx)+noiseGrid[a+r]*fx)*(1-fy)+(noiseGrid[b+l]*(1-fx)+noiseGrid[b+r]*fx)*fy;
-}
-function gas(x,y){return .54*noise(x,y)+.26*noise(2.13*x+11,2.13*y+7)+.13*noise(4.34*x,4.34*y+43)+.07*noise(9.3*x+2,9.3*y+3)}
-let previousSky='';
-function drawCosmos(){
- const w=canvas.clientWidth,h=canvas.clientHeight,key=w+'x'+h;if(previousSky===key||!space)return;previousSky=key;
- const scale=Math.min(1.45,1350/Math.max(w,h)),W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale));
- cosmos.width=W;cosmos.height=H;
- const dust=document.createElement('canvas');dust.width=Math.min(W,580);dust.height=Math.max(1,Math.round(dust.width*H/W));
- const ctx=dust.getContext('2d'),im=ctx.createImageData(dust.width,dust.height),pixels=im.data;
- const aspect=W/H;
- for(let j=0,pos=0;j<dust.height;j++)for(let i=0;i<dust.width;i++,pos+=4){
-  const x=i/dust.width,y=j/dust.height,U=x*Math.max(.75,aspect)*4.8,V=y*4.8;
-  const warp=gas(U+34,V+29),turb=gas(U*2.5+warp*3,V*2.5+warp*2);
-  const axis=y-(.72-.58*x+.16*Math.sin(x*5.4+.8))+.22*(warp-.50);
-  const band=Math.exp(-axis*axis/.017),outer=Math.exp(-axis*axis/.080);
-  const glow=Math.pow(Math.max(0,2.12*turb-.60),2)*band;
-  const lane=1-.83*Math.exp(-Math.pow((axis+.11*(turb-.5)+.019)/.017,2));
-  const violet=.5+.5*Math.sin(4.9*x+4.3*warp-1.15),veil=outer*(.18+.74*warp);
-  const haze=glow*lane;
-  pixels[pos]=4+9*veil+(27+59*violet)*haze;
-  pixels[pos+1]=8+12*veil+(51-18*violet)*haze;
-  pixels[pos+2]=17+23*veil+(65+25*violet)*haze;
-  pixels[pos+3]=255;
- }
- ctx.putImageData(im,0,0);space.drawImage(dust,0,0,W,H);
- // 银河里密布远星；近景只有少数亮星出现衍射芒，使尺度更容易辨认。
- cosmicSeed=128883;
- for(let i=0;i<2300;i++){
-  const x=spaceRandom(),y=spaceRandom(),r=spaceRandom(),warm=spaceRandom()>.76;
-  const opacity=.12+.49*spaceRandom(),rad=(.23+.72*r*r*r)*scale;
-  space.fillStyle=warm?'rgba(255,219,174,'+opacity+')':'rgba(186,216,255,'+opacity+')';
-  space.beginPath();space.arc(x*W,y*H,rad,0,TAU);space.fill();
-  if(r>.995){const cx=x*W,cy=y*H,radius=(5+4*spaceRandom())*scale;
-   const halo=space.createRadialGradient(cx,cy,0,cx,cy,radius);halo.addColorStop(0,'#d4efffc9');halo.addColorStop(.16,'#81b9e056');halo.addColorStop(1,'#71adf300');space.fillStyle=halo;space.fillRect(cx-radius,cy-radius,radius*2,radius*2);
-   space.strokeStyle='#c5ddff72';space.lineWidth=.48*scale;space.beginPath();space.moveTo(cx-radius*.62,cy);space.lineTo(cx+radius*.62,cy);space.moveTo(cx,cy-radius*.84);space.lineTo(cx,cy+radius*.84);space.stroke();
-  }
- }
- // 斜置行星环先画远半环，再画被照亮的球面，最后叠近半环。
- const R=Math.min(W*.043,H*.033),cx=W*.825,cy=H*.23;
- space.save();space.translate(cx,cy);space.rotate(-.37);
- const aura=space.createRadialGradient(0,0,R*.7,0,0,R*1.7);
- aura.addColorStop(0,'#90b7db3a');aura.addColorStop(1,'#659cea00');space.fillStyle=aura;space.fillRect(-2*R,-2*R,4*R,4*R);
- function rings(a,b){for(let n=0;n<11;n++){space.beginPath();space.ellipse(0,0,R*(1.36+.065*n),R*(.32+.013*n),0,a,b);space.strokeStyle='rgba(196,187,186,'+(.12+.29*(.5+.5*Math.cos(n*1.6)))+')';space.lineWidth=Math.max(.45,R*.032);space.stroke()}}
- rings(Math.PI,TAU);
- space.save();space.beginPath();space.arc(0,0,R,0,TAU);space.clip();
- const globe=space.createRadialGradient(-R*.64,-R*.68,.5,-R*.40,-R*.48,1.68*R);
- globe.addColorStop(0,'#e2d8cb');globe.addColorStop(.27,'#a99da0');globe.addColorStop(.44,'#625e73');globe.addColorStop(.68,'#292e48');globe.addColorStop(.82,'#11172c');globe.addColorStop(1,'#080e1e');space.fillStyle=globe;space.fillRect(-R,-R,2*R,2*R);
- for(let n=0;n<19;n++){const y=R*(n/9-1);space.beginPath();space.moveTo(-R,y);space.quadraticCurveTo(0,y+.24*R,R,y);space.strokeStyle=n%3?'#dbc6bb13':'#15193226';space.lineWidth=R*(.024+.02*(n%3));space.stroke()}
- space.restore();rings(0,Math.PI);space.restore();
-}
 
 const THEMES={'经典翡翠金':['#36db92','#ffbb5d','#ffeab0'],'赛博霓虹紫':['#9b55ff','#ff51cc','#60ffff'],'冰雪极光蓝':['#28bfed','#79ffd0','#e1f5ff'],'烈焰玫瑰粉':['#ef447a','#ff966a','#ffe4b9'],'黑金奢华':['#807348','#dca849','#fff1c0']};
 const inputs=['bodyColor','bandColor','starColor'].map($),theme=$('theme');
@@ -135,22 +72,29 @@ for(let i=0;i<treeCount;i++){
  const q=[rnd(),rnd(),rnd(),rnd()], a=TA*rnd();let x,y,z,kind,size;
  if(i<4800){ // 重叠的松枝层，外围针叶下垂，内层保留纵深。
   // 每层的枝条共用分枝轴，针叶沿枝轴向两侧展开，层间留出能看见深色背景的空隙。
-  const level=Math.floor(rnd()*11),layer=level/10,reach=Math.sqrt(rnd());
+  const level=Math.floor(10.999*Math.pow(rnd(),1.31)),layer=level/10,reach=Math.sqrt(rnd());
   const arms=15-Math.floor(layer*7),arm=Math.floor(rnd()*arms);
   const axis=TA*arm/arms+level*2.39996;
-  const angle=axis+(rnd()-.5)*(.20+.14*reach)+.07*Math.sin(5*reach+arm);
+  const twig=Math.floor(7*reach),side=rnd()<.5?-1:1,leaf=rnd();
+  const angle=axis+side*(.016+.15*leaf)*(1-.42*reach)+.049*Math.sin(twig*.8+arm);
   const r=.025+2.03*Math.pow(1-level/10.55,.85)*reach;
   x=r*Math.cos(angle);z=r*Math.sin(angle);
-  y=-1.31+3.77*layer-(.11+.26*(1-layer))*reach*reach+.09*(rnd()-.5);
+  y=-1.31+3.77*layer-(.11+.29*(1-layer))*reach*reach+.082*leaf+.033*(rnd()-.5);
+  q[0]=reach;q[3]=.20+.79*leaf;
   kind=0;size=2.5+2.7*rnd();
  }else if(i<5710){ // 两条错相螺旋，一条金线，一条带有呼吸灯珠。
-  const t=rnd(),angle=TA*(3.8*t+(i%2)*.48),r=2.01*Math.pow(1-t,.8)+.035;
-  x=r*Math.cos(angle);z=r*Math.sin(angle);y=-1.65+4.12*t+.024*Math.sin(i);kind=1;size=3+rnd()*2;
+  const t=(i-4800+.5)/910,angle=TA*(4.52*t+.11),r=2.02*Math.pow(1-t,.86)+.018;
+  x=r*Math.cos(angle);z=r*Math.sin(angle);y=-1.57+4.04*t-.10*(1-t)*Math.cos(4*angle);kind=1;size=i%11===0?4.3:2.25+.68*rnd();
  }else if(i<6120){
-  const t=rnd(),r=(1.78+.22*rnd())*Math.pow(1-t,.8);
-  x=r*Math.cos(a);z=r*Math.sin(a);y=-1.62+4.10*t;kind=2;size=6+6*rnd();
+  const ball=Math.floor((i-5710)/10),member=(i-5710)%10;
+  const t=.045+.85*((ball*.61803399+.17)%1),theta=TA*((ball*.381966+.09*Math.sin(ball*2.37))%1);
+  const r=1.94*Math.pow(1-t,.86),radius=.047+.030*(.5+.5*Math.sin(ball*3.23));
+  const v=2*(member+.5)/10-1,b=member*2.39996,side=Math.sqrt(1-v*v)*radius;
+  x=r*Math.cos(theta)+side*Math.cos(b);z=r*Math.sin(theta)+side*Math.sin(b);
+  y=-1.63+4.03*t+v*radius;kind=2;size=member===9?4.8:3.5;
+  q[2]=(ball%7)/6;
  }else if(i<6490){ // 五角立体星：前后棱锥、轮廓与旋转星晕。
-  const vertex=k=>{const angle=Math.PI*.5+k*Math.PI/5,r=k%2?.14:.33;return [r*Math.cos(angle),r*Math.sin(angle)]};
+  const vertex=k=>{const angle=Math.PI*.5+k*Math.PI/5,r=k%2?.15:.372;return [r*Math.cos(angle),r*Math.sin(angle)]};
   const k=Math.floor(rnd()*10),v=vertex(k),w=vertex(k+1),t=rnd();
   if(i%5===0){x=.43*Math.cos(a);y=2.67+.085*Math.sin(a);z=.38*Math.sin(a)}
   else if(i%3){x=v[0]*(1-t)+w[0]*t;y=2.69+v[1]*(1-t)+w[1]*t;z=.018*Math.sin(a)}
@@ -215,7 +159,7 @@ float ease(float t){t=clamp(t,0.,1.);return t*t*t*(10.+t*(-15.+6.*t));}
 vec3 model(float t,float mature,float yaw){
  vec3 p=aHome; float k=aType.x;
  if(k==4.){p.xz=.88*turn(-t*.042)*p.xz;p.y+=.014*sin(t*.8+3.*length(p.xz));}
- if(k==3.)p.xz=turn(t*.48)*p.xz;
+ if(k==3.)p.xz=turn(.29*sin(t*.55)-yaw)*p.xz;
  // 树冠按屏幕余量扩宽；树顶星保持自身比例。
  if(k!=3.)p.xz*=1.12*min(1.,uAspect*1.73);p.y-=.18;p.xz=turn(yaw)*p.xz;p.yz=turn(-.12)*p.yz;
  p*=mix(.41,1.,mature);p.y+=sin(t*1.05)*mix(.066,.03,mature);
@@ -234,15 +178,21 @@ vec3 sprout(float t,float yaw){
  p.xz=turn(yaw)*p.xz;p.yz=turn(-.15)*p.yz;p.y+=.045*sin(t);return p;
 }
 vec3 cloud(float age,float time,vec3 origin){
- float depth=(aSeed.z-.5)*uDist*.68;
- float span=(uDist-depth)*.414214;
- vec2 disk=aSeed.xy*2.-1.;
- vec3 target=vec3(disk*vec2(uAspect,1.)*span*1.12,depth);
- float travel=1.-exp(-age*(2.9*uForce));
- vec3 p=mix(origin,target,travel);
- p+=normalize(target+vec3(.001))*sin(min(age*2.,3.14159))*exp(-age*1.6)*uForce*.8;
- float n=time*.47+aSeed.w*79.;
- p+=travel*.13*vec3(sin(n)+.45*sin(n*2.31),cos(n*.93)+.38*sin(n*2.7),sin(n*1.27));
+ // 取样三维椭球体。径向冲量经空气阻力衰减，远星沉入深处，近星沿弧线掠过相机前方。
+ float axis=2.*aSeed.x-1.,az=aSeed.y*tau,lat=sqrt(max(0.,1.-axis*axis));
+ vec3 ray=vec3(lat*cos(az),axis,lat*sin(az));
+ float depthLayer=pow(aSeed.z,.48),range=.30+.83*depthLayer;
+ float velocity=1.70+.88*aSeed.w,travel=1.-exp(-age*velocity*uForce);
+ float halfHeight=uDist*.414214;
+ vec3 volume=ray*vec3(halfHeight*(.62+.60*uAspect),halfHeight*1.03,uDist*.55)*range;
+ volume.z-=uDist*.14;
+ float drift=age-.7*(1.-exp(-age/.7));
+ // 前后两层有不同角速度和微小上下漂移，避免星海静止在一张平面上。
+ volume.xz=turn(drift*(.065+.066*depthLayer))*volume.xz;
+ volume.xy=turn(.075*sin(drift*.34+aSeed.w*6.))*volume.xy;
+ vec3 p=mix(origin,volume,travel);
+ float n=time*.48+aSeed.w*79.;
+ p+=travel*.12*vec3(sin(n)+.4*sin(n*2.31),cos(n*.93)+.32*sin(n*2.7),sin(n*1.27));
  return p;
 }
 void main(){
@@ -254,11 +204,20 @@ void main(){
  vec3 color=k<.5?uBody:(k<1.5?uBand:(k<2.5?mix(uBand,uStar,aSeed.x):k<3.5?uStar:mix(uBody,uBand,.3)));
  if(k>=6.)color=mix(vec3(.47,.19,.075),uBand,k==8.?.35:.46+.40*aSeed.x);
  if(k==4.)color=mix(mix(vec3(.26,.53,1.),vec3(.80,.55,1.),aSeed.x),uStar,.18+.36*pow(aSeed.w,4.));
- if(k==2.)color=mix(color,vec3(1.,.24,.32),aSeed.z*.43);
+ if(k==0.){
+  float rim=smoothstep(.67,.99,aSeed.x);color=mix(uBody*.64,mix(uBody,vec3(.78,1.,.85),.29),rim*.85+.10);
+ }
+ if(k==1.)color=mix(uBand,uStar,.35);
+ if(k==2.)color=mix(mix(uBand,uStar,.55),vec3(.92,.22,.14),smoothstep(.62,1.,aSeed.z)*.79);
+ if(k==4.)color=mix(color,uStar,.24);
  if(k==5.){
-  p=vec3((aSeed.x-.5)*2.16*uAspect,(aSeed.y-.5)*2.16,0.);p.xy+=.008*vec2(sin(t*.13+aSeed.z*30.),cos(t*.11+aSeed.w*50.));
-  gl_Position=vec4(p.xy,0.,1.);gl_PointSize=size*uPixels;
-  vColor=mix(vec3(.34,.56,.60),uStar,.32);vAlpha=.22+.27*aSeed.w+.13*sin(t+aSeed.z*40.);vStyle=0.;return;
+  float z=-(.2+1.1*aSeed.z)*uDist,farDist=uDist-z,span=farDist*.414214;
+  float parallax=.007/(.40+aSeed.z);
+  vec2 xy=(aSeed.xy*2.-1.)*vec2(uAspect,1.)*span;
+  xy+=span*parallax*vec2(sin(t*.065+aSeed.w*4.),cos(t*.047+aSeed.x*6.));
+  gl_Position=vec4(xy.x/(.414214*uAspect),xy.y/.414214,0.,farDist);
+  gl_PointSize=max(1.,size*uPixels/(1.+aSeed.z*.9));
+  vColor=mix(vec3(.31,.48,.63),uStar,.28);vAlpha=.23+.30*aSeed.w+.10*sin(t+aSeed.z*40.);vStyle=0.;return;
  }
  float gathering=0.,localFlow=0.;
  if(uMode<.5){
@@ -268,7 +227,12 @@ void main(){
  else{
   vec3 origin=mix(sprout(t-age,uBaseYaw),model(t-age,1.,uBaseYaw),uFrom);
   vec3 nebula=cloud(age,t,origin);
-  if(uMode<1.5){p=nebula;alpha=mix(mix(visible,1.,uFrom),1.,smoothstep(0.,.55,age));}
+  if(uMode<1.5){p=nebula;
+   // 用原本就在场景中的星河点组成短暂扩张的空间冲击环，随后连续过渡回各自的星尘轨道。
+   if(k==4.&&age<1.15){float a=tau*aSeed.y,r=uDist*.41*(1.-exp(-age*4.8))*(.85+.06*aSeed.z);
+    vec3 ring=vec3(r*cos(a),r*sin(a)*.56,r*sin(a)*.76);
+    p=mix(p,ring,smoothstep(0.,.16,age)*(1.-smoothstep(.4,1.15,age)));}
+   alpha=mix(mix(visible,1.,uFrom),1.,smoothstep(0.,.55,age));}
   else{
    // 高度决定水流经过这一层的时间，粒子独立的迟延和飞行时间打散整层齐动感。
    float h=clamp((aHome.y+2.45)/5.49,0.,1.);
@@ -288,7 +252,7 @@ void main(){
   float streak=uMode<1.5?exp(-age*1.65):localFlow;
   alpha*=mix(1.,streak*.47*(1.-lag*3.),trail);
   color=mix(color,mix(uStar,uBody,aSeed.y*.63),exp(-age*.95)*(1.-gathering));
-  size=mix(size,3.5+aSeed.z*7.,(1.-exp(-age*2.))*(1.-gathering));
+  size=mix(size,1.85+2.5*pow(aSeed.w,2.),(1.-exp(-age*2.))*(1.-gathering));
  }
  float fog=abs(p.z)/uDist;
  float space=uMode<.5?0.:smoothstep(.2,1.5,age)*(1.-gathering);
@@ -300,18 +264,21 @@ void main(){
  if(uMode>.5)shake=.012*uForce*exp(-age*7.)*vec2(sin(age*90.),sin(age*121.));
  gl_Position=vec4(p.x/(.414214*uAspect)+shake.x*distance,p.y/.414214+shake.y*distance,0.,distance);
  if(uMode>.5&&k<.5){float tip=smoothstep(.7,2.47,aHome.y)*gathering;size*=1.-.36*tip;alpha*=1.-.38*tip;}
- if(k==3.)size*=.49;if(k==1.)size*=.71;if(k==2.)size*=.72;
- if(k==3.&&uMode>.5)alpha*=.73;
+ if(k==3.)size*=.65;if(k==1.)size*=.71;if(k==2.)size*=.72;
+ if(k==3.&&uMode>.5)alpha*=.94;
  // 压低大树针叶的像素直径；根干保留局部明暗，防止相邻树皮粒子熔成实心光柱。
  if(k>=6.){alpha*=.60+.26*aSeed.y;size*=.86;}
  if(k==4.)alpha*=1.05;
+ alpha*=mix(1.,.70+.24*smoothstep(-.65,.38,p.z/uDist),space);
  float projected=uHeight/(distance*.828428)*.019;
  // 可见的五瓣剪影主要由枝头大粒子承担，小针叶保留细密的肌理。
  float blossom=(k==0.||k==2.)?uBlossom*(1.-trail):0.;
  float hero=k==2.?step(.62,aSeed.x):step(.968,aSeed.y);
  vFlower=vec3(blossom,t*(.14+.30*aSeed.w)+tau*aSeed.y,hero);
  size*=1.+blossom*(.02+hero*.93);
- gl_PointSize=clamp(size*projected*(.86+.30*uGlow)*(1.+charge*.7+space*fog)*mix(1.,.70,trail),1.,48.*uPixels);
+ gl_PointSize=clamp(size*projected*(.86+.30*uGlow)*(1.+charge*.7)*mix(1.,.70,trail),1.,48.*uPixels);
+ // 近粒子也有像素上限；爆炸期的拖尾收窄，给星点之间留下可见间隔。
+ gl_PointSize=mix(gl_PointSize,min(gl_PointSize,(3.6+2.7*aSeed.w)*uPixels),space);
  vColor=color;vAlpha=alpha*uFade*(.55+.45*uGlow);vStyle=k==2.||k==3.?1.:0.;
 }`;
 const frag=`
@@ -366,7 +333,6 @@ function threeBackend(){
 }
 let backend,pixelBudget=2,frameSum=0,frameSamples=0,slowWindows=0,fastWindows=0;
 function resize(){
- drawCosmos();
  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,pixelBudget);state.uAspect=w/h;state.uPixels=dpr;state.uHeight=h*dpr;
  // 45° 透视视场；分别按高度和宽度拟合，纵向留白约 15%，并为近侧底环预留透视余量。
  state.uDist=Math.max(2.88/(.414214*.71)+.26,2.30*Math.min(1,state.uAspect*1.73)/(.414214*state.uAspect*.88)+.48);
@@ -391,7 +357,6 @@ function caption(title,hint,step,fade=true){
 }
 function explode(fromTree){
  phase='cloud';bangAt=clock;state.uBaseYaw=state.uYaw;state.uFrom=fromTree?1:0;state.uMode=1;state.uForce=settings.force;zoom=1;
- const ring=$('shock');ring.style.animation='none';void ring.offsetWidth;ring.style.animation='shock 1.05s ease-out';
  caption('星云漫游','选择流向，或轻触星海开始汇聚',1);
 }
 function act(){
