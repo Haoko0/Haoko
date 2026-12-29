@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>作品与色彩来源 · 观色</title><link rel="stylesheet" href="studio.css"><style>main{max-width:780px}.stack p{line-height:1.9}h2{margin-top:1em}a{overflow-wrap:anywhere}</style></head>
+<body><main class="stack"><a href="./">回到观色</a>
+<h1>作品与色彩来源</h1>
+<p>观色是一个独立练习项目。馆藏的中译名用于学习，观察提示和创作练习是编写者的解读。作品页可以展开原题、材料和来源。不同机构可能收藏同一版画的不同印本，数量按馆藏记录统计。</p>
+<h2>开放馆藏</h2>
+<p><a href="https://github.com/metmuseum/openaccess">纽约大都会艺术博物馆 · The Met Open Access</a>。通过<a href="https://metmuseum.github.io/">馆方公开 API</a>核对作品资料，仅收录标有公共领域且提供开放图像的图片。来源为 The Metropolitan Museum of Art，见<a href="https://www.metmuseum.org/hubs/open-access">馆方开放获取说明</a>。</p>
+<p><a href="https://github.com/ClevelandMuseumArt/openaccess">克利夫兰艺术博物馆 · Cleveland Museum of Art</a>。使用标为 CC0 的作品及其开放图像。<a href="https://www.clevelandart.org/open-access">开放政策</a></p>
+<p><a href="https://github.com/NationalGalleryOfArt/opendata">美国国家美术馆 · National Gallery of Art, Washington</a>。采用开放数据中的主图和对应记录。<a href="https://www.nga.gov/artworks/free-images-and-open-access">开放图像政策</a>。其中<a href="https://www.nga.gov/artworks/index-american-design">美国设计索引</a>的署名属于物件记录图，可能与原物制作者不同。</p>
+<h2>参考色卡</h2>
+<p><a href="https://github.com/BlakeRMills/MetBrewer/tree/36eef961106cfe1ae86115df1f5c829989b8d04a">Blake Robert Mills · MetBrewer</a> 的配色来自作品启发，使用其 R 版配色数据。色卡与画面取色是两种练习。未在本站收录图像的色卡保留来源说明。<a href="licenses/metbrewer.txt">CC0 许可</a></p>
+<p><a href="https://github.com/zerosoul/chinese-colors/tree/5112a18871f3a9aab73525caf52c7b40e3f5437e">Tristan Yang · Chinese Colors</a>。采用色名、色系及十六进制数值，按屏幕数字色估算近似色名。<a href="licenses/chinese-colors.txt">MIT 许可全文</a></p>
+<h2>怎么找相近的颜色</h2>
+<p>颜色距离使用 <a href="https://bottosson.github.io/posts/oklab/">Björn Ottosson 的 Oklab</a>。上传图像提取最多七组带占比的颜色，参考作品使用五组代表色。先按占比计算原图颜色到各自最近参考色的平均平方距离，再结合反向距离排序，匹配整组配色时提高色彩轴的权重，避免仅因明度相似匹配到大量灰阶图像。没有使用图像内容识别，也不代表审美评价。</p>
+<h2>使用与隐私</h2>
+<p>上传的图片在浏览器内分析，不传给网站服务器。保存练习时，手记中可能包含本机缩略图。清除浏览器数据前，请在「我的手记」里导出备份。访问在线馆藏图时，浏览器会向对应机构请求图像。</p>
+</main></body></html>
