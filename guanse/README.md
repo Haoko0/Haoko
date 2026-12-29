@@ -16,9 +16,9 @@
 
 直接由 GitHub Pages 在本目录提供静态页面，路径相对于当前目录。也可以在本目录启动任意本地静态 HTTP 服务。请用 HTTPS 或 localhost 测试离线缓存。仓库已包含生成好的页面，部署不需要安装依赖。
 
-首页把交互、样式、站内作品资料与首日封面打包在一起。世界艺廊默认检索站内作品，点「载入全部馆藏」或切换到「联网扩展」后才加载 data/extra.json 和 data/works-*.json。原始学习图在 a/，列表缩略图在 preview/。
+首页按显示顺序发送首日图像、练习功能和站内馆藏。收到前一部分即可开始练习。世界艺廊默认检索站内作品，点「载入全部馆藏」或切换到「联网扩展」后才加载 data/extra.json 和 data/works-*.json。原始学习图在 a/，列表缩略图在 preview/。
 
-修改 template.html、app.js、studio.css、data/studio.js 或首页封面后，从本目录用 Node.js 运行 `node build.cjs`，同步生成 index.html 和 quick.html，自动更新页面缓存版本。若替换同路径的图像或扩展索引，需同时修改 sw.js 和 app.js 中的媒体缓存版本。
+修改 template.html、intro.js、app.js、studio.css、data/studio.js 或首页封面后，从本目录用 Node.js 运行 `node build.cjs`，同步生成 index.html 和 quick.html，自动更新页面缓存版本。若替换同路径的图像或扩展索引，需同时修改 sw.js 和 app.js 中的媒体缓存版本。
 
 ## 数据来源
 

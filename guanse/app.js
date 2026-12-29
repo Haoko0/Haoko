@@ -39,7 +39,7 @@ function observePicks(){
 const heart=w=>`<button aria-label="收藏作品" data-star="${w.k}" class="heart ${db.stars.includes(w.k)?'on':''}" onclick="star('${w.k}')">${I('heart')}</button>`;
 function star(k){let yes=db.stars.includes(k);db.stars=yes?db.stars.filter(x=>x!==k):[...db.stars,k];save();document.querySelectorAll('[data-star="'+k+'"]').forEach(e=>e.classList.toggle('on',!yes));if(tab===3&&!editing)notes();if(tab===1&&!editing&&f.scope==='我的收藏')list()}
 function tile(w){return `<div class="work"><button onclick="openArt('${w.k}')">${pic(w)}<h3>${esc(w.n)}</h3><p>${esc(attribution(w))} · ${esc(w.t)} · ${esc(w.d)}</p></button>${heart(w)}</div>`}
-function go(i,scroll=true){homeObserver?.disconnect();clearTimeout(searchTimer);shelfActive=false;layoutId=activeLayout=-1;previousLesson=-1;tab=i;editing=false;focusW=null;round=null;modal.close();chromeUI();[home,gallery,studio,notes,practices,composition][i]();if(i===3&&db.logs.some(x=>x.k&&!byId[x.k]&&/^[xn]\d+$/.test(x.k)))loadCatalog();if(scroll)window.scrollTo(0,0)}
+function go(i,scroll=true){homeObserver?.disconnect();clearTimeout(searchTimer);shelfActive=false;layoutId=activeLayout=-1;previousLesson=-1;tab=i;editing=false;focusW=null;round=null;modal.close();chromeUI();[home,gallery,studio,notes,practices,composition][i]();if(i===3&&bundledReady&&db.logs.some(x=>x.k&&!byId[x.k]&&/^[xn]\d+$/.test(x.k)))loadCatalog();if(scroll)window.scrollTo(0,0)}
 function zoom(el,title){modal.innerHTML=`<img src="${el.tagName==='CANVAS'?el.toDataURL():el.src}" alt=""><div class="between">${esc(title)}${btn('关闭','modal.close()')}</div>`;modal.showModal()}
 modal.onclick=e=>{if(e.target===modal)modal.close()}
 const today=()=>G[((day()-db.start)%G.length+G.length)%G.length],progress=()=>db.daily[day()]||0;
@@ -50,7 +50,7 @@ main.innerHTML=`<div class="hero"><button class="bigpic" onclick="zoom({src:src(
 <div class="row eyebrow">${I('sun')} 今日一练 <span class="date">${d.getMonth()+1} 月 ${d.getDate()} 日 · 周${'日一二三四五六'[d.getDay()]}</span></div>
 <h1>${w.h}</h1><div class="caption">${esc(w.a)}《${esc(w.n)}》<br><small>${esc(w.d)} · ${w.t} · ${museum(w)}</small></div>
 <div id="swatches" class="swatches"></div><div class="line">${btn(I('play')+(done===4?'再练一次':done?'继续练习':'开始练习'),'daily()','btn primary')}<span class="row meta">${done?done+' / 4 已完成':I('clock')+'约 5 分钟'}</span></div></div></div>
-${starterLinks()}${head('专项练习',line(btn(I('camera')+'上传图片分析','scanUpload()')+link(I('shuffle')+'随机练习','randomMode()','link')))}<div class="grid">${modes.slice(0,4).map((x,i)=>`<button class="card" onclick="${i===1?'go(5)':'quick('+i+')'}"><img class="cover" style="object-position:50% ${[30,42,31,50][i]}%" src="${media[covers[i]]||src(byId[covers[i]])}" alt=""><div><h3>${I(icons[i])}${x}</h3><p>${desc[i]}</p></div></button>`).join('')}</div>
+${starterLinks()}${head('专项练习',line(btn(I('camera')+'上传图片分析','scanUpload()')+link(I('shuffle')+'随机练习','randomMode()','link')))}<div class="grid">${modes.slice(0,4).map((x,i)=>`<button class="card" onclick="${i===1?'go(5)':'quick('+i+')'}"><img class="cover" style="object-position:50% ${[30,42,31,50][i]}%" data-cover="${covers[i]}" ${media[covers[i]]?'src="'+media[covers[i]]+'"':''} alt=""><div><h3>${I(icons[i])}${x}</h3><p>${desc[i]}</p></div></button>`).join('')}</div>
 ${head('今日选画',link('全部 '+totalCount.toLocaleString()+' 件','go(1)'))}<div class="shelf">${picks.map(tile).join('')}</div><div class="space"></div>${line(btn('技巧与参数','go(4)')+btn('细微辨色挑战','quick(4)')+btn('手机与离线使用','mobileHelp()'))}${footer()}`;
 swatches(w);observePicks();if(!local)toast('当前浏览器不允许保存，离开前请导出手记')
 }
@@ -61,7 +61,7 @@ const lum=p=>p[0]*.2126+p[1]*.7152+p[2]*.0722,hex=p=>'#'+p.map(x=>Math.round(x).
 function swatches(w){$('#swatches').innerHTML=pals[w.k].map(p=>{let h=hex(p);return `<button aria-label="查看颜色 ${h}" title="${colorName(p)} ${h}" style="--c:${h}" onclick="inspectColor('${w.k}')"></button>`}).join('')}
 async function copy(h){try{await navigator.clipboard.writeText(h);toast('已复制 '+h)}catch{toast(h)}}
 const f={layout:'所有构图',color:'全部色系',topic:0,inst:'所有馆藏',scope:'全部作品',region:'所有地区',type:'所有媒介',era:'所有年代',q:'',count:16},opts=(k,arr)=>`<select aria-label="${arr[0]}" onchange="f.${k}=this.value;refilter()">${arr.map(x=>`<option ${f[k]===x?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
-function gallery(){clearTimeout(searchTimer);main.innerHTML=`<div class="stack"><div class="between"><h1>世界艺廊</h1>${btn('随机一件','surprise()')}</div><p>${G.length} 件精读 · ${O.length} 件站内作品 · 共 ${totalCount.toLocaleString()} 条馆藏记录。可按英文原题检索。</p><div class="line">${btn("名作色卡","openShelf(0)")+btn("中国传统色","openShelf(1)")+btn("大都会精选","metGallery()")}</div><div class="line" id="indexStatus" role="status">${catalogStatus()}</div>${topicTools()}<div class="filters"><input type="search" placeholder="搜作品、艺术家、地区或媒介" value="${esc(f.q)}" oninput="queueSearch(this.value)">${opts('layout',['所有构图',...layouts.map(x=>x[1])])}${opts('color',['全部色系','红','橙','黄','绿','青','蓝','紫','玫红','黑','灰','白'])}${opts('inst',['所有馆藏','大都会艺术博物馆','克利夫兰艺术博物馆','美国国家美术馆'])}${opts('scope',['全部作品','专题精读','内置图像','联网扩展','我的收藏'])}${opts('region',['所有地区',...new Set(W.map(w=>w.r))])}${opts('type',['所有媒介',...new Set(W.map(w=>w.t))])}${opts('era',['所有年代','公元前','1—999 年','1000—1499 年','1500—1799 年','1800—1899 年','1900 年起'])}</div><div class="between"><span class="muted" id="result"></span>${link('清除筛选','resetFilters()')}</div><div class="shelf" id="works"></div><div class="center" id="more"></div></div>${footer()}`;list()}
+function gallery(){clearTimeout(searchTimer);main.innerHTML=`<div class="stack"><div class="between"><h1>世界艺廊</h1>${btn('随机一件','surprise()')}</div><p>${G.length} 件精读 · ${media.count||O.length} 件站内作品 · 共 ${totalCount.toLocaleString()} 条馆藏记录。可按英文原题检索。</p><div class="line">${btn("名作色卡","openShelf(0)")+btn("中国传统色","openShelf(1)")+btn("大都会精选","metGallery()")}</div><div class="line" id="indexStatus" role="status">${catalogStatus()}</div>${topicTools()}<div class="filters"><input type="search" placeholder="搜作品、艺术家、地区或媒介" value="${esc(f.q)}" oninput="queueSearch(this.value)">${opts('layout',['所有构图',...layouts.map(x=>x[1])])}${opts('color',['全部色系','红','橙','黄','绿','青','蓝','紫','玫红','黑','灰','白'])}${opts('inst',['所有馆藏','大都会艺术博物馆','克利夫兰艺术博物馆','美国国家美术馆'])}${opts('scope',['全部作品','专题精读','内置图像','联网扩展','我的收藏'])}${opts('region',['所有地区',...new Set(W.map(w=>w.r))])}${opts('type',['所有媒介',...new Set(W.map(w=>w.t))])}${opts('era',['所有年代','公元前','1—999 年','1000—1499 年','1500—1799 年','1800—1899 年','1900 年起'])}</div><div class="between"><span class="muted" id="result"></span>${link('清除筛选','resetFilters()')}</div><div class="shelf" id="works"></div><div class="center" id="more"></div></div>${footer()}`;list()}
 function resetFilters(){Object.assign(f,{layout:'所有构图',color:'全部色系',topic:0,inst:'所有馆藏',scope:'全部作品',region:'所有地区',type:'所有媒介',era:'所有年代',q:'',count:16});gallery()}
 let filtered=[];
 const dict={'莫奈':'monet','梵高':'van gogh','荷马':'homer','北斋':'hokusai','广重':'hiroshige','日本':'japan','中国':'china','法国':'france','意大利':'italy','古埃及':'egypt','伦勃朗':'rembrandt','塞尚':'cezanne','透纳':'turner','德加':'degas','马奈':'manet','印度':'india','山水':'landscape','风景':'landscape','印象派':'impression','明代':'ming dynasty','清代':'qing dynasty','宋代':'song dynasty','唐代':'tang dynasty','韩国':'korea','玛雅':'maya','秘鲁':'peru','面具':'mask','伊朗':'iran','花':'flower','雨':'rain','雪':'snow','夜':'night','海':'sea','肖像':'portrait','浮世绘':'woodblock'};
@@ -276,7 +276,38 @@ function addRecords(rows){
   for(const w of rows){if(!byId[w.k]){w.topic=topicFor(w);byId[w.k]=w;W.push(w)}}
 }
 let catalogPromise=null;
+let pendingRefresh;
+let bundledReady=O.length===(media.count||O.length);
+let wantsCatalog=false;
+function showCards(cards){
+  Object.assign(media,cards);
+  for(const img of document.querySelectorAll('[data-cover]')) img.src=cards[img.dataset.cover];
+}
+function finishLibrary(rows,colors){
+  Object.assign(pals,colors);
+  O.push(...rows);
+  addRecords(rows);
+  bundledReady=true;
+  sims.clear();
+  updateResults();
+  if(wantsCatalog||(tab===3&&db.logs.some(x=>x.k&&!byId[x.k]&&/^[xn]\d+$/.test(x.k))))loadCatalog();
+}
+function updateResults(){
+  clearTimeout(pendingRefresh);pendingRefresh=null;
+  if(tab===1&&!editing&&$('#indexStatus')){
+    refreshCatalog();
+    list();
+    for(const [tag,field] of [['所有地区','r'],['所有媒介','t']]){
+      const e=$('select[aria-label="'+tag+'"]');if(!e)continue;
+      const seen=new Set([...e.options].map(x=>x.value));
+      for(const x of new Set(W.map(w=>w[field])))if(x&&!seen.has(x))e.add(new Option(x,x));
+      e.value=f[field==='r'?'region':'type'];
+    }
+  }
+  if(tab===3&&!editing&&$('#logs'))showLogs();
+}
 function catalogStatus(){
+  if(!bundledReady)return '<small>站内作品陆续显示中，已载入 '+O.length+' 件。</small>';
   if(W.length===totalCount)return '<small>全部馆藏已载入，可按英文原题检索。</small>';
   const count=W.length.toLocaleString()+' / '+totalCount.toLocaleString();
   if(catalogPromise)return '<small>正在载入更多馆藏 · '+count+'</small>';
@@ -288,6 +319,7 @@ function refreshCatalog(){
   if(box)box.innerHTML=catalogStatus();
 }
 async function loadCatalog(){
+  if(!bundledReady){wantsCatalog=true;return}
   if(catalogPromise||W.length===totalCount)return catalogPromise;
   loadIssue=false;
   const pending=['data/extra.json',...chunks].filter(s=>!catalogLoaded.has(s));
@@ -301,23 +333,14 @@ async function loadCatalog(){
         addRecords(path==='data/extra.json'?rows:rows.map(decodeWork));
         catalogLoaded.add(path);
         refreshCatalog();
+        if(!pendingRefresh)pendingRefresh=setTimeout(()=>{pendingRefresh=null;updateResults()},650);
       }catch{loadIssue=true}
       await new Promise(r=>setTimeout(r,4));
     }
   };
   catalogPromise=Promise.all(Array.from({length:3},worker)).then(()=>{
     catalogPromise=null;
-    if(tab===1&&!editing&&$('#indexStatus')){
-      refreshCatalog();list();
-      for(let [tag,field] of [['所有地区','r'],['所有媒介','t']]){
-        const e=$('select[aria-label="'+tag+'"]');if(!e)continue;
-        const seen=new Set([...e.options].map(x=>x.value));
-        for(let x of new Set(W.map(w=>w[field])))if(x&&!seen.has(x))e.add(new Option(x,x));
-        e.value=f[field==='r'?'region':'type'];
-      }
-
-    }
-    if(tab===3&&!editing&&$('#logs'))showLogs();
+    updateResults();
   });
   refreshCatalog();
   return catalogPromise;
@@ -473,6 +496,6 @@ async function week(el){
   el.disabled=false
 }
 go(0);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{}),{once:true});
 
 

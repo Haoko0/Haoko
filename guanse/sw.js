@@ -1,5 +1,5 @@
 // Scope is limited to this app. Preserve downloaded art when the HTML changes.
-const revision = 'b69ca65b47174e';
+const revision = '10869a40956f7b';
 const shell = 'guanse-page-' + revision;
 const media = 'guanse-media-v1';
 const base = self.registration.scope;
