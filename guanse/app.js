@@ -12,38 +12,73 @@ function save(){try{localStorage.setItem(key,JSON.stringify(db));local=true}catc
 function toast(s){clearTimeout(tm);$('#toast').textContent=s;$('#toast').classList.remove('hide');tm=setTimeout(()=>$('#toast').classList.add('hide'),3000)}
 function streak(){let days=new Set(db.logs.map(x=>x.day)),i=day()-(days.has(day())?0:1),n=0;while(days.has(i--))n++;return n}
 function chromeUI(){$('nav').innerHTML=tabs.map((x,i)=>`<button class="${tab===i?'on':''}" onclick="go(${i})">${I(['sun','gallery','camera','book','pen','frame'][i])}${x}</button>`).join('');$('#stat').innerHTML=I('flame')+'连续练习 '+streak()+' 天'}
-const btn=(s,fn,cls='btn')=>`<button class="${cls}" onclick="${esc(fn)}">${s}</button>`,link=(s,fn)=>btn(s,fn,'link'),head=(s,o='')=>`<div class="section between"><h2>${s}</h2>${o}</div>`,line=s=>`<div class="line">${s}</div>`,src=w=>assets[w.k]||(w.l?'a/'+w.k+'.webp':w.img),pic=(w,cls='cover')=>`<img class="${cls}" loading="lazy" src="${esc(src(w))}" alt="${esc(w.n)}" onerror="this.alt='图像未加载，请检查网络或查阅馆藏'">`;
+const btn=(s,fn,cls='btn')=>`<button class="${cls}" onclick="${esc(fn)}">${s}</button>`,link=(s,fn)=>btn(s,fn,'link'),head=(s,o='')=>`<div class="section between"><h2>${s}</h2>${o}</div>`,line=s=>`<div class="line">${s}</div>`,src=w=>assets[w.k]||(w.l?'a/'+w.k+'.webp':w.img),pic=(w,cls='cover')=>{
+  const thumb=cls==='cover'&&w.l&&(w.h||w.k.startsWith('m'));
+  const url=thumb?'preview/'+w.k+'.webp':src(w);
+  const defer=thumb&&tab===0&&'IntersectionObserver' in window;
+  return '<img class="'+cls+'" loading="lazy" decoding="async" '+(defer?'data-lazy':'src')+'="'+esc(url)+'" alt="'+esc(w.n)+'" '+(thumb?'data-full="'+esc(src(w))+'" ':'')+'onerror="fallbackImage(this)">';
+};
+function fallbackImage(img){
+  const url=img.dataset.full;
+  img.onerror=null;
+  if(url)img.src=url;
+  else img.alt='图像未加载，请检查网络或查阅馆藏';
+}
+let homeObserver;
+function observePicks(){
+  if(!('IntersectionObserver' in window))return;
+  homeObserver=new IntersectionObserver((entries,observer)=>{
+    for(const entry of entries)if(entry.isIntersecting){
+      const img=entry.target;
+      img.src=img.dataset.lazy;
+      observer.unobserve(img);
+    }
+  },{rootMargin:'60px 0px'});
+  main.querySelectorAll('img[data-lazy]').forEach(img=>homeObserver.observe(img));
+}
 const heart=w=>`<button aria-label="收藏作品" data-star="${w.k}" class="heart ${db.stars.includes(w.k)?'on':''}" onclick="star('${w.k}')">${I('heart')}</button>`;
 function star(k){let yes=db.stars.includes(k);db.stars=yes?db.stars.filter(x=>x!==k):[...db.stars,k];save();document.querySelectorAll('[data-star="'+k+'"]').forEach(e=>e.classList.toggle('on',!yes));if(tab===3&&!editing)notes();if(tab===1&&!editing&&f.scope==='我的收藏')list()}
 function tile(w){return `<div class="work"><button onclick="openArt('${w.k}')">${pic(w)}<h3>${esc(w.n)}</h3><p>${esc(attribution(w))} · ${esc(w.t)} · ${esc(w.d)}</p></button>${heart(w)}</div>`}
-function go(i,scroll=true){shelfActive=false;layoutId=activeLayout=-1;previousLesson=-1;tab=i;editing=false;focusW=null;round=null;modal.close();chromeUI();[home,gallery,studio,notes,practices,composition][i]();if(i===3&&db.logs.some(x=>x.k&&!byId[x.k]&&/^[xn]\d+$/.test(x.k)))loadCatalog();if(scroll)window.scrollTo(0,0)}
+function go(i,scroll=true){homeObserver?.disconnect();clearTimeout(searchTimer);shelfActive=false;layoutId=activeLayout=-1;previousLesson=-1;tab=i;editing=false;focusW=null;round=null;modal.close();chromeUI();[home,gallery,studio,notes,practices,composition][i]();if(i===3&&db.logs.some(x=>x.k&&!byId[x.k]&&/^[xn]\d+$/.test(x.k)))loadCatalog();if(scroll)window.scrollTo(0,0)}
 function zoom(el,title){modal.innerHTML=`<img src="${el.tagName==='CANVAS'?el.toDataURL():el.src}" alt=""><div class="between">${esc(title)}${btn('关闭','modal.close()')}</div>`;modal.showModal()}
 modal.onclick=e=>{if(e.target===modal)modal.close()}
 const today=()=>G[((day()-db.start)%G.length+G.length)%G.length],progress=()=>db.daily[day()]||0;
+const media=typeof homeMedia==='object'?homeMedia:{};
 function home(){
 let w=today(),d=new Date,done=progress(),picks=Array.from({length:4},(_,i)=>G[(day()-db.start+1+i*5+G.length*100)%G.length]);
-main.innerHTML=`<div class="hero"><button class="bigpic" onclick="zoom(this.firstChild,'${w.n}')" aria-label="查看完整作品">${pic(w,'')}<span class="float">${I('expand')}</span></button><div class="intro">
+main.innerHTML=`<div class="hero"><button class="bigpic" onclick="zoom({src:src(today())},today().n)" aria-label="查看完整作品"><img fetchpriority="high" src="${w.k==='500'&&media.hero?media.hero:src(w)}" alt="${esc(w.n)}"><span class="float">${I('expand')}</span></button><div class="intro">
 <div class="row eyebrow">${I('sun')} 今日一练 <span class="date">${d.getMonth()+1} 月 ${d.getDate()} 日 · 周${'日一二三四五六'[d.getDay()]}</span></div>
 <h1>${w.h}</h1><div class="caption">${esc(w.a)}《${esc(w.n)}》<br><small>${esc(w.d)} · ${w.t} · ${museum(w)}</small></div>
 <div id="swatches" class="swatches"></div><div class="line">${btn(I('play')+(done===4?'再练一次':done?'继续练习':'开始练习'),'daily()','btn primary')}<span class="row meta">${done?done+' / 4 已完成':I('clock')+'约 5 分钟'}</span></div></div></div>
-${starterLinks()}${head('专项练习',line(btn(I('camera')+'上传图片分析','scanUpload()')+link(I('shuffle')+'随机练习','randomMode()','link')))}<div class="grid">${modes.slice(0,4).map((x,i)=>`<button class="card" onclick="${i===1?'go(5)':'quick('+i+')'}"><img class="cover" style="object-position:50% ${[30,42,31,50][i]}%" src="${src(byId[covers[i]])}" alt=""><div><h3>${I(icons[i])}${x}</h3><p>${desc[i]}</p></div></button>`).join('')}</div>
+${starterLinks()}${head('专项练习',line(btn(I('camera')+'上传图片分析','scanUpload()')+link(I('shuffle')+'随机练习','randomMode()','link')))}<div class="grid">${modes.slice(0,4).map((x,i)=>`<button class="card" onclick="${i===1?'go(5)':'quick('+i+')'}"><img class="cover" style="object-position:50% ${[30,42,31,50][i]}%" src="${media[covers[i]]||src(byId[covers[i]])}" alt=""><div><h3>${I(icons[i])}${x}</h3><p>${desc[i]}</p></div></button>`).join('')}</div>
 ${head('今日选画',link('全部 '+totalCount.toLocaleString()+' 件','go(1)'))}<div class="shelf">${picks.map(tile).join('')}</div><div class="space"></div>${line(btn('技巧与参数','go(4)')+btn('细微辨色挑战','quick(4)')+btn('手机与离线使用','mobileHelp()'))}${footer()}`;
-swatches(w);if(!local)toast('当前浏览器不允许保存，离开前请导出手记')
+swatches(w);observePicks();if(!local)toast('当前浏览器不允许保存，离开前请导出手记')
 }
 function footer(){return `<footer class="muted"><a href="sources.html" target="_blank" rel="noopener">开放项目和来源说明</a><br>馆藏来源　<a href="https://www.metmuseum.org/hubs/open-access" target="_blank" rel="noopener">大都会艺术博物馆</a><a href="https://www.nga.gov/artworks/free-images-and-open-access" target="_blank" rel="noopener">美国国家美术馆 · 开放图像</a><a href="https://www.clevelandart.org/open-access" target="_blank" rel="noopener">克利夫兰艺术博物馆 · CC0</a> 精读中的中文题名为学习用译名，导读是一种解读。<br>联网探索更多作品　<a href="https://www.metmuseum.org/art/collection" target="_blank" rel="noopener">大都会艺术博物馆</a><a href="https://www.clevelandart.org/art/collection" target="_blank" rel="noopener">克利夫兰艺术博物馆</a></footer>`}
-function load(w){return new Promise((resolve,reject)=>{let i=new Image;i.onload=()=>resolve(i);i.onerror=reject;i.src=src(w)})}
+function load(w,url=src(w)){return new Promise((resolve,reject)=>{let i=new Image;i.onload=()=>resolve(i);i.onerror=reject;i.src=url})}
 function palette(i){let c=document.createElement('canvas');c.width=c.height=60;let ctx=c.getContext('2d');ctx.drawImage(i,0,0,60,60);let a=ctx.getImageData(0,0,60,60).data,px=[];for(let j=0;j<a.length;j+=4)px.push([a[j],a[j+1],a[j+2]]);px.sort((x,y)=>lum(x)-lum(y));let centers=[.04,.23,.52,.79,.95].map(t=>px[Math.floor(t*px.length)]);for(let k=0;k<6;k++){let g=centers.map(()=>[0,0,0,0]);for(let p of px){let ix=0,b=1e9;centers.forEach((x,j)=>{let d=(p[0]-x[0])**2+(p[1]-x[1])**2+(p[2]-x[2])**2;if(d<b){b=d;ix=j}});p.forEach((x,j)=>g[ix][j]+=x);g[ix][3]++}centers=g.map((a,i)=>a[3]?a.slice(0,3).map(v=>Math.round(v/a[3])):centers[i])}return centers}
 const lum=p=>p[0]*.2126+p[1]*.7152+p[2]*.0722,hex=p=>'#'+p.map(x=>Math.round(x).toString(16).padStart(2,'0')).join('').toUpperCase();
-function swatches(w){let el=$('#swatches');load(w).then(i=>{el.innerHTML=(pals[w.k]||palette(i)).map(p=>{let h=hex(p);return `<button aria-label="查看颜色 ${h}" title="${colorName(p)} ${h}" style="--c:${h}" onclick="inspectColor('${w.k}')"></button>`}).join('')}).catch(()=>{})}
+function swatches(w){$('#swatches').innerHTML=pals[w.k].map(p=>{let h=hex(p);return `<button aria-label="查看颜色 ${h}" title="${colorName(p)} ${h}" style="--c:${h}" onclick="inspectColor('${w.k}')"></button>`}).join('')}
 async function copy(h){try{await navigator.clipboard.writeText(h);toast('已复制 '+h)}catch{toast(h)}}
 const f={layout:'所有构图',color:'全部色系',topic:0,inst:'所有馆藏',scope:'全部作品',region:'所有地区',type:'所有媒介',era:'所有年代',q:'',count:16},opts=(k,arr)=>`<select aria-label="${arr[0]}" onchange="f.${k}=this.value;refilter()">${arr.map(x=>`<option ${f[k]===x?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
-function gallery(){loadCatalog();main.innerHTML=`<div class="stack"><div class="between"><h1>世界艺廊</h1>${btn('随机一件','surprise()')}</div><p>${G.length} 件精读 · ${O.length} 件站内作品 · 共 ${totalCount.toLocaleString()} 条馆藏记录。可按英文原题检索。</p><div class="line">${btn("名作色卡","openShelf(0)")+btn("中国传统色","openShelf(1)")+btn("大都会精选","metGallery()")}</div><small id="indexStatus">${catalogStatus()}</small>${topicTools()}<div class="filters"><input type="search" placeholder="搜作品、艺术家、地区或媒介" value="${esc(f.q)}" oninput="f.q=this.value;refilter()">${opts('layout',['所有构图',...layouts.map(x=>x[1])])}${opts('color',['全部色系','红','橙','黄','绿','青','蓝','紫','玫红','黑','灰','白'])}${opts('inst',['所有馆藏','大都会艺术博物馆','克利夫兰艺术博物馆','美国国家美术馆'])}${opts('scope',['全部作品','专题精读','内置图像','联网扩展','我的收藏'])}${opts('region',['所有地区',...new Set(W.map(w=>w.r))])}${opts('type',['所有媒介',...new Set(W.map(w=>w.t))])}${opts('era',['所有年代','公元前','1—999 年','1000—1499 年','1500—1799 年','1800—1899 年','1900 年起'])}</div><div class="between"><span class="muted" id="result"></span>${link('清除筛选','resetFilters()')}</div><div class="shelf" id="works"></div><div class="center" id="more"></div></div>${footer()}`;list()}
+function gallery(){clearTimeout(searchTimer);main.innerHTML=`<div class="stack"><div class="between"><h1>世界艺廊</h1>${btn('随机一件','surprise()')}</div><p>${G.length} 件精读 · ${O.length} 件站内作品 · 共 ${totalCount.toLocaleString()} 条馆藏记录。可按英文原题检索。</p><div class="line">${btn("名作色卡","openShelf(0)")+btn("中国传统色","openShelf(1)")+btn("大都会精选","metGallery()")}</div><div class="line" id="indexStatus" role="status">${catalogStatus()}</div>${topicTools()}<div class="filters"><input type="search" placeholder="搜作品、艺术家、地区或媒介" value="${esc(f.q)}" oninput="queueSearch(this.value)">${opts('layout',['所有构图',...layouts.map(x=>x[1])])}${opts('color',['全部色系','红','橙','黄','绿','青','蓝','紫','玫红','黑','灰','白'])}${opts('inst',['所有馆藏','大都会艺术博物馆','克利夫兰艺术博物馆','美国国家美术馆'])}${opts('scope',['全部作品','专题精读','内置图像','联网扩展','我的收藏'])}${opts('region',['所有地区',...new Set(W.map(w=>w.r))])}${opts('type',['所有媒介',...new Set(W.map(w=>w.t))])}${opts('era',['所有年代','公元前','1—999 年','1000—1499 年','1500—1799 年','1800—1899 年','1900 年起'])}</div><div class="between"><span class="muted" id="result"></span>${link('清除筛选','resetFilters()')}</div><div class="shelf" id="works"></div><div class="center" id="more"></div></div>${footer()}`;list()}
 function resetFilters(){Object.assign(f,{layout:'所有构图',color:'全部色系',topic:0,inst:'所有馆藏',scope:'全部作品',region:'所有地区',type:'所有媒介',era:'所有年代',q:'',count:16});gallery()}
 let filtered=[];
 const dict={'莫奈':'monet','梵高':'van gogh','荷马':'homer','北斋':'hokusai','广重':'hiroshige','日本':'japan','中国':'china','法国':'france','意大利':'italy','古埃及':'egypt','伦勃朗':'rembrandt','塞尚':'cezanne','透纳':'turner','德加':'degas','马奈':'manet','印度':'india','山水':'landscape','风景':'landscape','印象派':'impression','明代':'ming dynasty','清代':'qing dynasty','宋代':'song dynasty','唐代':'tang dynasty','韩国':'korea','玛雅':'maya','秘鲁':'peru','面具':'mask','伊朗':'iran','花':'flower','雨':'rain','雪':'snow','夜':'night','海':'sea','肖像':'portrait','浮世绘':'woodblock'};
-function refilter(){f.count=16;list()}
+let searchTimer;
+function queueSearch(value){
+  f.q=value;
+  clearTimeout(searchTimer);
+  searchTimer=setTimeout(()=>{if($('#works'))refilter()},150);
+}
+function refilter(){
+  clearTimeout(searchTimer);
+  f.count=16;
+  list();
+  if(f.scope==='联网扩展'||(f.scope==='我的收藏'&&db.stars.some(k=>!byId[k])))loadCatalog();
+}
 function list(){let q=f.q.trim().toLowerCase();filtered=W.filter(w=>{if(f.layout!=='所有构图'&&!layouts.some(x=>x[1]===f.layout&&[x[2],x[3]].includes(w.k)))return false;if(f.color!=='全部色系'&&!(pals[w.k]||[]).some(p=>colorFamily(p)===f.color))return false;if((f.topic&&(w.topic&f.topic)!==f.topic)||(f.inst!=='所有馆藏'&&museum(w)!==f.inst))return false;if(f.scope==='专题精读'&&!w.h||f.scope==='内置图像'&&!w.l||f.scope==='联网扩展'&&w.l||f.scope==='我的收藏'&&!db.stars.includes(w.k)||f.region!=='所有地区'&&w.r!==f.region||f.type!=='所有媒介'&&w.t!==f.type)return false;
-let y=w.y,era=y==null?'未知':y<0?'公元前':y<1000?'1—999 年':y<1500?'1000—1499 年':y<1800?'1500—1799 年':y<1900?'1800—1899 年':'1900 年起';if(f.era!=='所有年代'&&era!==f.era)return false;if(!q)return true;let s=[w.n,w.a,w.c,w.r,w.t,w.e,w.h,w.m].join(' ').toLowerCase();return s.includes(q)||!!dict[q]&&s.includes(dict[q])});$('#result').textContent='找到 '+filtered.length+' 件 · 已显示 '+Math.min(f.count,filtered.length)+' 件';$('#works').innerHTML=filtered.slice(0,f.count).map(tile).join('');$('#more').innerHTML=filtered.length>f.count?btn('再看 24 件','f.count+=24;list()'):!filtered.length?'没有匹配的作品，换个关键词试试。':''}
+let y=w.y,era=y==null?'未知':y<0?'公元前':y<1000?'1—999 年':y<1500?'1000—1499 年':y<1800?'1500—1799 年':y<1900?'1800—1899 年':'1900 年起';if(f.era!=='所有年代'&&era!==f.era)return false;if(!q)return true;let s=[w.n,w.a,w.c,w.r,w.t,w.e,w.h,w.m].join(' ').toLowerCase();return s.includes(q)||!!dict[q]&&s.includes(dict[q])});$('#result').textContent='找到 '+filtered.length+' 件 · 已显示 '+Math.min(f.count,filtered.length)+' 件';$('#works').innerHTML=filtered.slice(0,f.count).map(tile).join('');$('#more').innerHTML=filtered.length>f.count?btn('再看 24 件','f.count+=24;list()'):!filtered.length?(W.length<totalCount&&f.scope==='全部作品'&&f.color==='全部色系'&&f.layout==='所有构图'?'已载入的作品中暂无匹配，请尝试载入全部馆藏。':'没有匹配的作品，换个关键词试试。'):''}
 function surprise(){if(filtered.length)openArt(pick(filtered).k);else toast('请先清除筛选')}
 function back(){if(shelfActive&&focusW){openShelf(section);return}if(tab===5&&activeLayout>=0){diagram(activeLayout);return}if(tab===4&&previousLesson!==-1){let old=previousLesson;previousLesson=-1;lesson(old);return}let pos=returnY;go(tab);window.scrollTo(0,pos)}
 let returnY=0;
@@ -74,7 +109,16 @@ function daily(){round=progress()>=4?0:progress();start([2,0,1,3][round],today()
 function advance(){round++;if(round===4){go(0);toast('今日四项已完成，去手记回看你的选择');return}start([2,0,1,3][round],focusW,true)}
 async function start(m,w,inDay=false){
 if(!inDay)round=null;clearTimeout(timer);startView();focusW=w;task=m;submitted=false;output=null;answer='';stamp=Date.now();let current=++batch;main.innerHTML=topbar(modes[m])+'<p class="center">正在准备作品…</p>';
-try{let i=m===4?null:await load(w);if(current!==batch||!editing)return;source=i}catch{main.innerHTML=topbar('图像未加载')+'<p>请检查网络或换一件内置作品。</p>'+details(w)+btn('换一件内置作品','quick('+m+')');return}
+try{
+  const preview=m===2&&inDay&&w.k==='500'&&media.hero;
+  const i=m===4?null:await load(w,preview||src(w));
+  if(current!==batch||!editing)return;
+  source=i;
+  // Start observation immediately. Sampling, framing and grading always use the study image.
+  if(preview)load(w).then(full=>{
+    if(source===i&&i.isConnected)i.src=full.src;
+  }).catch(()=>{});
+}catch{main.innerHTML=topbar('图像未加载')+'<p>请检查网络或换一件内置作品。</p>'+details(w)+btn('换一件内置作品','quick('+m+')');return}
 main.innerHTML=topbar(inDay?'今日一练 · '+(round+1)+' / 4':modes[m])+`<div class="stage"><div class="stack"><div id="board" class="board"></div><div id="under" class="between">${m===4?'':info(w)+(w.u?heart(w):'')}</div>${m===4?'':details(w)}</div><div class="stack panel" id="side">${inDay?'<div class="steps">'+[0,1,2,3].map(x=>'<i class="'+(x<=round?'on':'')+'"></i>').join('')+'</div>':''}<h2>${modes[m]}</h2><div id="body" class="stack"></div><div id="feedback" class="stack" aria-live="polite"></div></div></div>`;
 if(source)$('#board').append(source);if(m===1||m===3)$('#board').parentElement.classList.add('live');[colors,crop,read,grade,odd][m]()}
 function drawTo(c,i,side=1000){let s=Math.min(1,side/Math.max(i.width,i.height));c.width=Math.max(1,i.width*s);c.height=Math.max(1,i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height)}
@@ -155,7 +199,7 @@ for(let w of W)w.topic=topicFor(w);
 
 
 
-const layouts=[["平衡与重心","三分法","500","11","M33 0V100M67 0V100M0 33H100M0 67H100","看峰顶和地平线离交点有多远。把关键物体放在交点附近，保留另一侧的方向感。"],["平衡与重心","中央构图","804","1200","M50 0V100M0 50H100","先找主体自己的轴，再决定它和画面中线要重合还是错开。"],["平衡与重心","左右对称","2900","3802","M50 0V100M5 90V39Q50 -25 95 39V90","沿中线对折想象两半，寻找打破对称的微小细节。"],["平衡与重心","不对称平衡","508","2800","M8 25H32V45H8ZM50 45H94V92H50Z","用一处小而重的细节抵住另一侧的大面积色块。"],["平衡与重心","三角形","2104","500","M50 9L8 91H92Z","在三处最突出的位置之间连线。比较底边宽窄带来的稳定感。"],["平衡与重心","黄金分割","2700","100","M38.2 0V100M61.8 0V100M0 38.2H100M0 61.8H100","沿 38.2% 和 61.8% 的分线试排，和三分法对照，观察画面两侧的余量。"],["视线与动势","对角线","402","3200","M0 85L100 25M0 56L100 0","沿桥面或舷梯划过画面，找起点和落点。"],["视线与动势","交叉线","400","402","M0 90L100 10M0 10L100 90","让运动方向和环境方向相交。交点靠近人物时，动作更集中。"],["视线与动势","引导线","101","601","M5 100L66 40M95 100L66 40M0 40H100","跟随路沿、树列或水岸找远端。把主体放到线条汇集处试试看。"],["视线与动势","S 形曲线","902","601","M68 0C0 25 100 45 65 66S5 80 34 100","沿岸线把视线送向远处。在曲线的两次转向之间留一段停顿。"],["视线与动势","视线留白","2700","3300","M70 35H5M70 30V70","观察人物所看的方向。试着减掉前方一半空间，比较情绪。"],["视线与动势","运动留白","2603","1503","M0 50H100M33 15V85M67 15V85","分别给前方和身后留位置。一个强调目的地，一个强调速度留下的轨迹。"],["空间与层次","框中框","0","401","M14 8H86V92H14ZM50 8V92","让窗户或门洞成为第二个画框，再试一次偏心取景。"],["空间与层次","前中后景","202","301","M0 24H100M0 60H100M0 82H100","为近、中、远各找一个形状，让大小和重叠说明距离。"],["空间与层次","前景遮挡","301","0","M20 0V100M0 18H100","挡去一部分信息，让观众意识到自己正从某个位置观看。"],["空间与层次","大留白","11","404","M0 78H100M70 78V100","让空处占四分之三，再尝试只留一半。比较环境和人物谁更有力量。"],["空间与层次","水平分层","4","1500","M0 35H100M0 72H100","把海天、岸线和前景看成横向色带，拉开它们的宽度差。"],["空间与层次","贴边裁切","2603","407","M7 0V100M93 0V100M0 7H100M0 93H100","让动作有意冲出边框。检查边缘有没有误切手指或关节。"],["节奏与形式","重复与间隔","101","1202","M12 0V100M38 0V100M60 0V100M76 0V100M88 0V100","观察重复图形的间隔是否逐渐收紧。试着用间距表达速度。"],["节奏与形式","网格构成","2800","n12214","M25 0V100M50 0V100M75 0V100M0 25H100M0 50H100M0 75H100","先铺规则网格，再合并几格。寻找一处足够明显的变化。"],["节奏与形式","放射构图","2902","n14997","M50 0V100M0 50H100M0 0L100 100M0 100L100 0","从中心向边缘数重复单元，判断视线向外散开还是向中心收拢。"],["节奏与形式","圆形呼应","2104","n12455","M50 5A45 45 0 1 0 50.01 5Z","把人物头部和弧形边饰看成环路，找打破闭环的一笔。"],["节奏与形式","疏密对比","2700","508","M40 0V100M0 25H40M0 50H40M0 75H40","一侧堆细节，另一侧留给主角。对照留白与纹理的面积。"],["节奏与形式","竖轴构图","102","600","M36 0V100M64 0V100","沿树干或山脊从下向上读。竖线之间的距离也能形成节拍。"]];
+const layouts=[["平衡与重心","三分法","500","11","M33 0V100M67 0V100M0 33H100M0 67H100","先找出主体与主要方向线。看看主体离哪个交点最近，主要方向线又穿过哪些格子。试着改变取景，比较两侧留白的变化。"],["平衡与重心","中央构图","804","1200","M50 0V100M0 50H100","先找主体自己的轴，再决定它和画面中线要重合还是错开。"],["平衡与重心","左右对称","2900","3802","M50 0V100M5 90V39Q50 -25 95 39V90","沿中线对折想象两半，寻找打破对称的微小细节。"],["平衡与重心","不对称平衡","508","2800","M8 25H32V45H8ZM50 45H94V92H50Z","用一处小而重的细节抵住另一侧的大面积色块。"],["平衡与重心","三角形","2104","500","M50 9L8 91H92Z","在三处最突出的位置之间连线。比较底边宽窄带来的稳定感。"],["平衡与重心","黄金分割","2700","100","M38.2 0V100M61.8 0V100M0 38.2H100M0 61.8H100","沿 38.2% 和 61.8% 的分线试排，和三分法对照，观察画面两侧的余量。"],["视线与动势","对角线","402","3200","M0 85L100 25M0 56L100 0","沿桥面或舷梯划过画面，找起点和落点。"],["视线与动势","交叉线","400","402","M0 90L100 10M0 10L100 90","让运动方向和环境方向相交。交点靠近人物时，动作更集中。"],["视线与动势","引导线","101","601","M5 100L66 40M95 100L66 40M0 40H100","跟随路沿、树列或水岸找远端。把主体放到线条汇集处试试看。"],["视线与动势","S 形曲线","902","601","M68 0C0 25 100 45 65 66S5 80 34 100","沿岸线把视线送向远处。在曲线的两次转向之间留一段停顿。"],["视线与动势","视线留白","2700","3300","M70 35H5M70 30V70","观察人物所看的方向。试着减掉前方一半空间，比较情绪。"],["视线与动势","运动留白","2603","1503","M0 50H100M33 15V85M67 15V85","分别给前方和身后留位置。一个强调目的地，一个强调速度留下的轨迹。"],["空间与层次","框中框","0","401","M14 8H86V92H14ZM50 8V92","让窗户或门洞成为第二个画框，再试一次偏心取景。"],["空间与层次","前中后景","202","301","M0 24H100M0 60H100M0 82H100","为近、中、远各找一个形状，让大小和重叠说明距离。"],["空间与层次","前景遮挡","301","0","M20 0V100M0 18H100","挡去一部分信息，让观众意识到自己正从某个位置观看。"],["空间与层次","大留白","11","404","M0 78H100M70 78V100","让空处占四分之三，再尝试只留一半。比较环境和人物谁更有力量。"],["空间与层次","水平分层","4","1500","M0 35H100M0 72H100","把海天、岸线和前景看成横向色带，拉开它们的宽度差。"],["空间与层次","贴边裁切","2603","407","M7 0V100M93 0V100M0 7H100M0 93H100","让动作有意冲出边框。检查边缘有没有误切手指或关节。"],["节奏与形式","重复与间隔","101","1202","M12 0V100M38 0V100M60 0V100M76 0V100M88 0V100","观察重复图形的间隔是否逐渐收紧。试着用间距表达速度。"],["节奏与形式","网格构成","2800","n12214","M25 0V100M50 0V100M75 0V100M0 25H100M0 50H100M0 75H100","先铺规则网格，再合并几格。寻找一处足够明显的变化。"],["节奏与形式","放射构图","2902","n14997","M50 0V100M0 50H100M0 0L100 100M0 100L100 0","从中心向边缘数重复单元，判断视线向外散开还是向中心收拢。"],["节奏与形式","圆形呼应","2104","n12455","M50 5A45 45 0 1 0 50.01 5Z","把人物头部和弧形边饰看成环路，找打破闭环的一笔。"],["节奏与形式","疏密对比","2700","508","M40 0V100M0 25H40M0 50H40M0 75H40","一侧堆细节，另一侧留给主角。对照留白与纹理的面积。"],["节奏与形式","竖轴构图","102","600","M36 0V100M64 0V100","沿树干或山脊从下向上读。竖线之间的距离也能形成节拍。"]];
 let group='全部',layoutId=-1,activeLayout=-1;
 function composition(){main.innerHTML=`<div class="stack"><div class="between"><h1>构图图谱</h1>${btn('自由取景','quick(1)')}</div><p>24 种构图，按观看方式分为四组。点开任意一种，对看两件作品，再把辅助线用在自己的照片上。</p><div class="choice">${['全部',...new Set(layouts.map(x=>x[0]))].map(x=>btn(x,"group='"+x+"';composition()",'chip '+(x===group?'on':''))).join('')}</div><div class="shelf">${layouts.map(([c,t,k,j,path],i)=>group!=='全部'&&c!==group?'':`<div class="work"><button onclick="diagram(${i})"><div style="position:relative">${pic(byId[k])}${mapLines(path)}</div><h3>${t}</h3><p>${c} · ${esc(byId[k].n)}</p></button></div>`).join('')}</div></div>`}
 function mapLines(path){return `<svg class="diagram" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" stroke-width="1.8" d="${path}"/></svg>`}
@@ -231,17 +275,22 @@ function decodeWork([k,n,a,d,y,t,m,id,c,r,img]){
 function addRecords(rows){
   for(const w of rows){if(!byId[w.k]){w.topic=topicFor(w);byId[w.k]=w;W.push(w)}}
 }
-function catalogStatus(){
-  if(W.length===totalCount)return '扩展索引已载入';
-  return (loadIssue?'部分索引暂不可用':'加载扩展索引中')+' · '+W.length.toLocaleString()+' / '+totalCount.toLocaleString();
-}
 let catalogPromise=null;
+function catalogStatus(){
+  if(W.length===totalCount)return '<small>全部馆藏已载入，可按英文原题检索。</small>';
+  const count=W.length.toLocaleString()+' / '+totalCount.toLocaleString();
+  if(catalogPromise)return '<small>正在载入更多馆藏 · '+count+'</small>';
+  const text=loadIssue?'网络中断，已载入 '+count:'当前检索 '+W.length.toLocaleString()+' 件站内作品';
+  return '<small>'+text+'</small>'+btn(loadIssue?'重试加载':'载入全部馆藏','loadCatalog()','chip');
+}
+function refreshCatalog(){
+  const box=$('#indexStatus');
+  if(box)box.innerHTML=catalogStatus();
+}
 async function loadCatalog(){
-  if(catalogPromise)return catalogPromise;
+  if(catalogPromise||W.length===totalCount)return catalogPromise;
   loadIssue=false;
-  addRecords(more);
-  const pending=chunks.filter(s=>!catalogLoaded.has(s));
-  const refresh=()=>{if(tab!==1||editing)return;let box=$('#indexStatus');if(box)box.textContent=catalogStatus()};
+  const pending=['data/extra.json',...chunks].filter(s=>!catalogLoaded.has(s));
   const worker=async()=>{
     while(pending.length){
       const path=pending.shift();
@@ -249,26 +298,28 @@ async function loadCatalog(){
         let response=await fetch(path,{signal:AbortSignal.timeout?AbortSignal.timeout(35000):undefined});
         if(!response.ok)throw Error('HTTP '+response.status);
         const rows=await response.json();
-        addRecords(rows.map(decodeWork));catalogLoaded.add(path);
-        refresh();
+        addRecords(path==='data/extra.json'?rows:rows.map(decodeWork));
+        catalogLoaded.add(path);
+        refreshCatalog();
       }catch{loadIssue=true}
       await new Promise(r=>setTimeout(r,4));
     }
   };
   catalogPromise=Promise.all(Array.from({length:3},worker)).then(()=>{
+    catalogPromise=null;
     if(tab===1&&!editing&&$('#indexStatus')){
-      refresh();list();
+      refreshCatalog();list();
       for(let [tag,field] of [['所有地区','r'],['所有媒介','t']]){
         const e=$('select[aria-label="'+tag+'"]');if(!e)continue;
         const seen=new Set([...e.options].map(x=>x.value));
         for(let x of new Set(W.map(w=>w[field])))if(x&&!seen.has(x))e.add(new Option(x,x));
-        e.value=f[field];
+        e.value=f[field==='r'?'region':'type'];
       }
-      if(loadIssue)$('#indexStatus').insertAdjacentHTML('afterend',btn('重试加载','gallery()','chip'));
+
     }
     if(tab===3&&!editing&&$('#logs'))showLogs();
-    if(loadIssue)catalogPromise=null;
   });
+  refreshCatalog();
   return catalogPromise;
 }
 function metGallery(){
@@ -405,10 +456,16 @@ async function week(el){
   try{
     if(!('serviceWorker' in navigator)||!window.caches)throw Error('unavailable');
     await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),12000))]);
-    let names=await caches.keys(),id=names.find(s=>s.startsWith('guanse-'));if(!id)throw Error('cache');
+    const id='guanse-media-v1';
     let cache=await caches.open(id);
+    await Promise.allSettled(['icon-192.png','icon-180.png','icon-512.png','manifest.webmanifest'].map(async path=>{
+      if(!await cache.match(path))await cache.add(path);
+    }));
     const list=new Set();
-    for(let i=0;i<7;i++)for(let j of [0,1,6,11,16])list.add(src(G[(day()-db.start+i+j+100*G.length)%G.length]));
+    for(let i=0;i<7;i++)for(let j of [0,1,6,11,16]){
+      const work=G[(day()-db.start+i+j+100*G.length)%G.length];
+      list.add(src(work));
+    }
     let todo=[...list],done=0;
     await Promise.all(Array.from({length:3},async()=>{while(todo.length){let f=todo.shift();if(!await cache.match(f))await cache.add(f);box.textContent=`已缓存 ${++done} / ${list.size} 张`}}));
     box.textContent='七天练习已缓存。使用此浏览器再次打开即可。'

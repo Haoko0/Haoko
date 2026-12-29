@@ -14,9 +14,11 @@
 
 ## 运行与维护
 
-直接由 GitHub Pages 在本目录提供静态页面，路径相对于当前目录。也可以在本目录启动任意本地静态 HTTP 服务。请用 HTTPS 或 localhost 测试离线缓存。应用不需要外部脚本、服务器密钥或构建步骤。
+直接由 GitHub Pages 在本目录提供静态页面，路径相对于当前目录。也可以在本目录启动任意本地静态 HTTP 服务。请用 HTTPS 或 localhost 测试离线缓存。仓库已包含生成好的页面，部署不需要安装依赖。
 
-入口为 index.html，交互在 app.js，样式在 studio.css。data/studio.js 提供首页及内置作品，进入艺廊时再加载 data/works-*.json。a/ 存放 WebP 学习图。修改静态资源后需同时更新 sw.js 顶部的缓存版本，以便设备获取新版本。Service Worker 仅处理本应用路径内的静态资源。
+首页把交互、样式、站内作品资料与首日封面打包在一起。世界艺廊默认检索站内作品，点「载入全部馆藏」或切换到「联网扩展」后才加载 data/extra.json 和 data/works-*.json。原始学习图在 a/，列表缩略图在 preview/。
+
+修改 template.html、app.js、studio.css、data/studio.js 或首页封面后，从本目录用 Node.js 运行 `node build.cjs`，同步生成 index.html 和 quick.html，自动更新页面缓存版本。若替换同路径的图像或扩展索引，需同时修改 sw.js 和 app.js 中的媒体缓存版本。
 
 ## 数据来源
 
